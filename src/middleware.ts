@@ -31,7 +31,8 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && request.nextUrl.pathname.startsWith("/panel")) {
+  const ruta = request.nextUrl.pathname;
+  if (!user && (ruta.startsWith("/panel") || ruta.startsWith("/admin"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/ingresar";
     return NextResponse.redirect(url);
@@ -40,7 +41,7 @@ export async function middleware(request: NextRequest) {
   return respuesta;
 }
 
-// Solo corre en /panel e /ingresar, no en la parte pública ni en imágenes.
+// Solo corre en /panel, /admin e /ingresar, no en la parte pública ni en imágenes.
 export const config = {
-  matcher: ["/panel/:path*", "/ingresar"],
+  matcher: ["/panel/:path*", "/admin/:path*", "/ingresar"],
 };

@@ -46,6 +46,16 @@ test.describe("Panel del dueño", () => {
   }
 });
 
+test.describe("Panel de administrador", () => {
+  test.skip(!HAY_DUENO, SIN_USUARIO);
+
+  test("el dueño de una barbería no puede entrar a /admin", async ({ page }) => {
+    await ingresar(page, DUENO);
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/panel$/);
+  });
+});
+
 test.describe("Panel del barbero", () => {
   test.skip(!HAY_BARBERO, SIN_USUARIO);
   test.beforeEach(async ({ page }) => ingresar(page, BARBERO));

@@ -1,0 +1,91 @@
+// Página /admin: todas las barberías del sistema. Desde aquí se crean,
+// se suspenden (por ejemplo, si no pagan) y se cambia su plan.
+import Link from "next/link";
+import { ExternalLink, Plus } from "lucide-react";
+import Aviso from "@/components/Aviso";
+import { exigirAdmin } from "@/lib/sesion";
+import { cambiarActiva, cambiarPlan } from "./acciones";
+
+type Fila = {
+  id: string;
+  slug: string;
+  nombre: string | null;
+  plan: "estandar" | "personalizado";
+  activa: boolean;
+  creada_en: string;
+  dueno: string | null;
+  correo_dueno: string | null;
+  barberos: number;
+  citas_mes: number;
+};
+
+export default async function PaginaAdmin({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
+  const { aviso } = await searchParams;
+  const { supabase } = await exigirAdmin();
+  const { data } = await supabase.rpc("listar_barberias");
+  const barberias = (data ?? []) as Fila[];
+  const activas = barberias.filter((b) => b.activa).length;
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Barberías</h1>
+          <p className="text-sm text-suave">
+            {activas} activa(s) de {barberias.length}
+          </p>
+        </div>
+        <Link href="/admin/nueva" className="boton-plata flex items-center gap-2 rounded-xl px-4 py-3 font-semibold text-black">
+          <Plus size={18} />
+          Nueva barbería
+        </Link>
+      </div>
+      <Aviso texto={aviso} />
+
+      <ul className="space-y-3">
+        {barberias.map((b) => (
+          <li
+            key={b.id}
+            className={`rounded-xl border-2 p-4 text-sm ${b.activa ? "border-white/70 bg-black/30" : "border-red-500/60 bg-red-950/20"}`}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="text-base font-semibold">{b.nombre ?? b.slug}</p>
+                <a href={`/${b.slug}`} target="_blank" className="inline-flex items-center gap-1 text-xs text-suave underline">
+                  /{b.slug}
+                  <ExternalLink size={12} />
+                </a>
+              </div>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${b.activa ? "bg-emerald-950/60 text-emerald-200" : "bg-red-950/60 text-red-200"}`}
+              >
+                {b.activa ? "Activa" : "Suspendida"}
+              </span>
+            </div>
+            <p className="mt-2 text-suave">
+              Dueño: {b.dueno ?? "sin dueño"}
+              {b.correo_dueno ? ` · ${b.correo_dueno}` : ""}
+            </p>
+            <p className="text-suave">
+              {b.barberos} barbero(s) · {b.citas_mes} cita(s) en los últimos 30 días
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <form action={cambiarPlan.bind(null, b.id, b.plan === "estandar" ? "personalizado" : "estandar")}>
+                <button className="rounded-lg border border-borde px-3 py-2">
+                  Plan: {b.plan === "estandar" ? "Estándar" : "Personalizado"} (cambiar)
+                </button>
+              </form>
+              <form action={cambiarActiva.bind(null, b.id, !b.activa)}>
+                <button
+                  className={`rounded-lg border px-3 py-2 ${b.activa ? "border-red-500/70 text-red-400" : "border-emerald-500/70 text-emerald-300"}`}
+                >
+                  {b.activa ? "Suspender" : "Activar otra vez"}
+                </button>
+              </form>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

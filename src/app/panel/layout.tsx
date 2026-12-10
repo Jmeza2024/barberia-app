@@ -3,14 +3,18 @@
 // que quien entra sea parte del equipo.
 import { LogOut } from "lucide-react";
 import { MarcaLogo } from "@/components/Logo";
-import { obtenerPerfil } from "@/lib/sesion";
+import { redirect } from "next/navigation";
+import { esAdmin, obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../ingresar/acciones";
 import NavPanel from "./NavPanel";
 
 export const dynamic = "force-dynamic";
 
 export default async function LayoutPanel({ children }: { children: React.ReactNode }) {
-  const { usuario, perfil } = await obtenerPerfil();
+  const { supabase, usuario, perfil } = await obtenerPerfil();
+
+  // El administrador sin barbería propia va directo a su panel.
+  if (!perfil && (await esAdmin(supabase))) redirect("/admin");
 
   // Tiene cuenta, pero no es (o ya no es) parte del equipo.
   if (!perfil || !perfil.activo) {
@@ -20,6 +24,22 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
         <p className="mt-2 text-sm text-suave">
           {usuario.email} no está registrado como barbero activo. Pídele al dueño que revise tu
           perfil.
+        </p>
+        <form action={cerrarSesion} className="mt-6">
+          <button className="underline">Salir</button>
+        </form>
+      </main>
+    );
+  }
+
+  // La barbería está suspendida (por ejemplo, por no pagar).
+  if (!perfil.barberia_activa) {
+    return (
+      <main className="mx-auto max-w-sm px-4 py-16">
+        <h1 className="text-xl font-bold">La barbería está suspendida</h1>
+        <p className="mt-2 text-sm text-suave">
+          Por ahora no se puede usar el panel ni reservar en la página. Comunícate con quien te dio
+          el sistema para volver a activarla.
         </p>
         <form action={cerrarSesion} className="mt-6">
           <button className="underline">Salir</button>

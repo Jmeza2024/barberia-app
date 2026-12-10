@@ -1,13 +1,13 @@
 // Página /panel/mas: en el celular, las opciones que no caben en la barra de abajo.
 import Link from "next/link";
-import { BarChart3, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Users } from "lucide-react";
-import { obtenerPerfil } from "@/lib/sesion";
+import { BarChart3, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Shield, Users } from "lucide-react";
+import { esAdmin, obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../../ingresar/acciones";
 
 const estiloFila = "flex w-full items-center gap-3 px-4 py-4";
 
 export default async function PaginaMas() {
-  const { perfil } = await obtenerPerfil();
+  const { supabase, perfil } = await obtenerPerfil();
   const esDueno = perfil?.rol === "dueno";
 
   const opciones = [
@@ -25,6 +25,9 @@ export default async function PaginaMas() {
           { href: "/panel/reportes", nombre: "Reportes", detalle: "Ganancias y comisiones", icono: BarChart3 },
           { href: "/panel/barberos", nombre: "Barberos", detalle: "Nombres, comisión, borrar", icono: Users },
         ]
+      : []),
+    ...((await esAdmin(supabase))
+      ? [{ href: "/admin", nombre: "Administrador", detalle: "Todas las barberías", icono: Shield }]
       : []),
   ];
 
