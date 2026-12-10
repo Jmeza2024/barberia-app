@@ -7,6 +7,7 @@ import { exigirAdmin } from "@/lib/sesion";
 import { cambiarActiva, cambiarPlan } from "./acciones";
 import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
+import FormConfirmar from "@/components/FormConfirmar";
 
 type Fila = {
   id: string;
@@ -27,8 +28,8 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
   const { data } = await supabase.rpc("listar_barberias");
   const barberias = (data ?? []) as Fila[];
   // El logo, la foto y la mensualidad de cada una (el administrador puede leer todas).
-  type Extra = { logo_url: string | null; fondo_url: string | null; precio_mensual: number; pagado_hasta: string | null };
-  const { data: extras } = await supabase.from("barberias").select("id, logo_url, fondo_url, precio_mensual, pagado_hasta");
+  type Extra = { logo_url: string | null; fondo_url: string | null; precio_mensual: number; pagado_hasta: string | null; cobro_desde: string | null };
+  const { data: extras } = await supabase.from("barberias").select("id, logo_url, fondo_url, precio_mensual, pagado_hasta, cobro_desde");
   const marcaDe = new Map((extras ?? []).map((m) => [m.id as string, m as Extra]));
   const activas = barberias.filter((b) => b.activa).length;
 
@@ -76,23 +77,34 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
               {b.barberos} barbero(s) · {b.citas_mes} cita(s) en los últimos 30 días
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <form action={cambiarPlan.bind(null, b.id, b.plan === "estandar" ? "personalizado" : "estandar")}>
+              <FormConfirmar
+                action={cambiarPlan.bind(null, b.id, b.plan === "estandar" ? "personalizado" : "estandar")}
+                pregunta={`¿Seguro que quieres pasar ${b.nombre ?? b.slug} al plan ${b.plan === "estandar" ? "personalizado" : "estándar"}?`}
+              >
                 <button className="rounded-lg border border-borde px-3 py-2">
                   Plan: {b.plan === "estandar" ? "Estándar" : "Personalizado"} (cambiar)
                 </button>
-              </form>
-              <form action={cambiarActiva.bind(null, b.id, !b.activa)}>
+              </FormConfirmar>
+              <FormConfirmar
+                action={cambiarActiva.bind(null, b.id, !b.activa)}
+                pregunta={
+                  b.activa
+                    ? `¿Seguro que quieres suspender ${b.nombre ?? b.slug}? No podrán reservar ni usar el panel.`
+                    : `¿Seguro que quieres activar otra vez ${b.nombre ?? b.slug}?`
+                }
+              >
                 <button
                   className={`rounded-lg border px-3 py-2 ${b.activa ? "border-red-500/70 text-red-400" : "border-emerald-500/70 text-emerald-300"}`}
                 >
                   {b.activa ? "Suspender" : "Activar otra vez"}
                 </button>
-              </form>
+              </FormConfirmar>
             </div>
             <Mensualidad
               id={b.id}
               precio={marcaDe.get(b.id)?.precio_mensual ?? 0}
               pagadoHasta={marcaDe.get(b.id)?.pagado_hasta ?? null}
+              cobroDesde={marcaDe.get(b.id)?.cobro_desde ?? null}
             />
             {b.plan === "personalizado" ? (
               <Imagenes id={b.id} logo={marcaDe.get(b.id)?.logo_url ?? null} fondo={marcaDe.get(b.id)?.fondo_url ?? null} />

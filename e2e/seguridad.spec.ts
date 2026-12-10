@@ -11,7 +11,7 @@ test.describe("Seguridad de la base de datos", () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== "computador", "Basta con correrla una vez"));
 
   test("un visitante no puede leer citas, clientes ni ventas", async ({ request }) => {
-    for (const tabla of ["citas", "clientes", "ventas", "estilistas", "administradores"]) {
+    for (const tabla of ["citas", "clientes", "ventas", "estilistas", "administradores", "pagos"]) {
       const r = await request.get(`${URL}/rest/v1/${tabla}?select=*`, { headers: h });
       const filas = r.ok() ? await r.json() : [];
       expect(filas, `la tabla ${tabla} no debe mostrar filas`).toEqual([]);
