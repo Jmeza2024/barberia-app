@@ -111,7 +111,7 @@ export default async function PaginaCitaEquipo({
       ? mensajePremio({
           cliente: cita.clientes.nombre,
           meta: negocio?.cortes_para_premio ?? 10,
-          enlaceReservar: `${sitio}/reservar`,
+          enlaceReservar: `${sitio}/${perfil?.slug}/reservar`,
         }).texto
       : parametros.aviso === "cancelada"
       ? mensajeCancelada(datosCita).texto

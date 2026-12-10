@@ -12,6 +12,7 @@ import {
   Clock,
   Ellipsis,
   Package,
+  QrCode,
   Receipt,
   Scissors,
   Users,
@@ -32,6 +33,7 @@ export default function NavPanel({ esDueno }: { esDueno: boolean }) {
   const otras: Opcion[] = [
     { href: "/panel/productos", nombre: "Productos", icono: Package },
     { href: "/panel/horario", nombre: "Horario", icono: Clock },
+    { href: "/panel/qr", nombre: "Mi QR", icono: QrCode },
     ...(esDueno
       ? [
           { href: "/panel/servicios", nombre: "Servicios", icono: Scissors },

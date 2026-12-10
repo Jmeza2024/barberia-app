@@ -5,7 +5,7 @@ import { ESCRIBIR, sinErrores } from "./ayuda";
 test.skip(!ESCRIBIR, "Crea datos: activa con E2E_ESCRIBIR=1 (solo en una base de pruebas)");
 
 test("reservar, ver la cita y cancelarla", async ({ page }, info) => {
-  await page.goto("/reservar");
+  await page.goto(`/${process.env.E2E_BARBERIA ?? "navia"}/reservar`);
   await page.locator("section ul button").first().click();
   await page.locator("section ul button").first().click();
 

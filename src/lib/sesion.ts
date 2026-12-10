@@ -7,6 +7,9 @@ export type Perfil = {
   nombre: string;
   rol: "dueno" | "barbero";
   activo: boolean;
+  barberia_id: string;
+  // La dirección de su barbería (ej. "navia" en tuapp.com/navia).
+  slug: string;
 };
 
 export async function obtenerPerfil() {
@@ -17,11 +20,22 @@ export async function obtenerPerfil() {
 
   if (!user) redirect("/ingresar");
 
-  const { data: perfil } = await supabase
+  const { data: ficha } = await supabase
     .from("estilistas")
-    .select("id, nombre, rol, activo")
+    .select("id, nombre, rol, activo, barberia_id, barberias(slug)")
     .eq("usuario_id", user.id)
-    .maybeSingle<Perfil>();
+    .maybeSingle<Omit<Perfil, "slug"> & { barberias: { slug: string } | null }>();
+
+  const perfil: Perfil | null = ficha
+    ? {
+        id: ficha.id,
+        nombre: ficha.nombre,
+        rol: ficha.rol,
+        activo: ficha.activo,
+        barberia_id: ficha.barberia_id,
+        slug: ficha.barberias?.slug ?? "",
+      }
+    : null;
 
   return { supabase, usuario: user, perfil };
 }

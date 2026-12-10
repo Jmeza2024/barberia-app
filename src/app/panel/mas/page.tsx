@@ -1,6 +1,6 @@
 // Página /panel/mas: en el celular, las opciones que no caben en la barra de abajo.
 import Link from "next/link";
-import { BarChart3, ChevronRight, Clock, LogOut, Package, Scissors, Users } from "lucide-react";
+import { BarChart3, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Users } from "lucide-react";
 import { obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../../ingresar/acciones";
 
@@ -18,6 +18,7 @@ export default async function PaginaMas() {
       detalle: esDueno ? "Apertura, pausa, cierre y días cerrados" : "Cerrar un día que no trabajas",
       icono: Clock,
     },
+    { href: "/panel/qr", nombre: "Mi QR", detalle: "El código para que reserven", icono: QrCode },
     ...(esDueno
       ? [
           { href: "/panel/servicios", nombre: "Servicios", detalle: "Nombres, precios y duración", icono: Scissors },

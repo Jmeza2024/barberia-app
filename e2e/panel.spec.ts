@@ -32,6 +32,7 @@ test.describe("Panel del dueño", () => {
     ["/panel/recordatorios", "Recordatorios"],
     ["/panel/reportes", "Reportes"],
     ["/panel/horario", "Horario y días libres"],
+    ["/panel/qr", "Mi QR"],
     ["/panel/mas", "Más"],
   ];
 
