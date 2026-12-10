@@ -1,7 +1,8 @@
 // Página de inicio. Es un "componente de servidor": se ejecuta en el
 // servidor, pide los datos a Supabase y envía el HTML ya listo al celular.
 import Link from "next/link";
-import { crearClienteServidor } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import { buscarBarberia } from "@/lib/barberia";
 import { CalendarPlus, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
 import Adorno from "@/components/Adorno";
 import Logo from "@/components/Logo";
@@ -23,21 +24,24 @@ type Servicio = {
 };
 
 export default async function Inicio() {
-  const supabase = await crearClienteServidor();
+  const { supabase, barberia } = await buscarBarberia();
+  if (!barberia) notFound();
 
   const [{ data: negocio }, { data: servicios, error }, { data: productos }] = await Promise.all([
     supabase
       .from("negocio")
       .select("nombre, direccion, telefono_whatsapp, hora_apertura, hora_cierre, cortes_para_premio")
+      .eq("barberia_id", barberia.id)
       .single(),
     supabase
       .from("servicios")
       .select("id, nombre, categoria, precio, duracion_min")
+      .eq("barberia_id", barberia.id)
       .eq("activo", true)
       .order("categoria")
       .order("precio"),
     // Solo nombre, precio y si está agotado: el costo y las unidades no salen.
-    supabase.rpc("productos_a_la_venta"),
+    supabase.rpc("productos_a_la_venta", { p_barberia: barberia.id }),
   ]);
 
   // Agrupa los servicios por categoría: { Cortes: [...], Barba: [...] }

@@ -3,7 +3,8 @@
 // El número viaja en la dirección (?tel=300...), así que es un formulario simple.
 import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
-import { crearClienteServidor } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import { buscarBarberia } from "@/lib/barberia";
 import FondoFoto from "@/components/FondoFoto";
 import VolverInicio from "@/components/VolverInicio";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
@@ -18,11 +19,12 @@ export default async function PaginaTarjeta({
   searchParams: Promise<{ tel?: string }>;
 }) {
   const { tel } = await searchParams;
-  const supabase = await crearClienteServidor();
+  const { supabase, barberia } = await buscarBarberia();
+  if (!barberia) notFound();
 
   const [{ data: negocio }, consulta] = await Promise.all([
-    supabase.from("negocio").select("cortes_para_premio").single(),
-    tel ? supabase.rpc("ver_tarjeta", { p_telefono: tel }) : Promise.resolve({ data: null }),
+    supabase.from("negocio").select("cortes_para_premio").eq("barberia_id", barberia.id).single(),
+    tel ? supabase.rpc("ver_tarjeta", { p_barberia: barberia.id, p_telefono: tel }) : Promise.resolve({ data: null }),
   ]);
   const tarjeta = (consulta.data as Resultado[] | null)?.[0];
   const meta = negocio?.cortes_para_premio ?? 10;
