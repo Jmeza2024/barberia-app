@@ -8,11 +8,12 @@
 
 begin;
 
-alter table barberias add column if not exists cobro_desde date
-  default (now() at time zone 'America/Bogota')::date;
+alter table barberias add column if not exists cobro_desde date;
 -- Las que ya existen: el día en que se crearon.
 update barberias set cobro_desde = (creada_en at time zone 'America/Bogota')::date
   where cobro_desde is null;
+-- Las nuevas: el día en que se crean.
+alter table barberias alter column cobro_desde set default (now() at time zone 'America/Bogota')::date;
 
 -- Cada cobro dice qué fue. Los pagos que ya había son mensualidades.
 alter table pagos add column if not exists concepto text not null default 'mensualidad';
