@@ -2,9 +2,10 @@
 // servidor, pide los datos a Supabase y envía el HTML ya listo al celular.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buscarBarberia } from "@/lib/barberia";
+import { aspectoDe, buscarBarberia, claseAspecto } from "@/lib/barberia";
 import { CalendarPlus, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
 import Adorno from "@/components/Adorno";
+import IconoServicio from "@/components/IconoServicio";
 import { enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
 import { FondoBarberia, PortadaBarberia } from "@/components/MarcaBarberia";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
@@ -53,11 +54,14 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
     porCategoria.set(servicio.categoria, [...lista, servicio]);
   }
 
+  // Plan estándar: cada servicio lleva su dibujo en un recuadro dorado.
+  const { dorado } = aspectoDe(barberia);
+
   const estiloAccion =
     "flex items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm backdrop-blur";
 
   return (
-    <main className="publico pb-12">
+    <main className={`${claseAspecto(barberia)} pb-12`}>
       <FondoBarberia barberia={barberia} />
       {/* Portada: ocupa casi toda la pantalla, con rayos de luz de fondo */}
       <header className="relative overflow-hidden">
@@ -130,14 +134,17 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
               </p>
               <ul className="mt-4 space-y-4">
                 {lista.map((servicio) => (
-                  <li key={servicio.id}>
-                    {/* Nombre ........ precio, con puntitos en el medio */}
-                    <div className="flex items-baseline gap-2">
-                      <p className="font-medium">{servicio.nombre}</p>
-                      <span className="flex-1 border-b border-dotted border-zinc-600" />
-                      <p className="font-semibold">{formatoPesos(servicio.precio)}</p>
+                  <li key={servicio.id} className="flex items-center gap-3">
+                    {dorado && <IconoServicio nombre={servicio.nombre} categoria={categoria} />}
+                    <div className="min-w-0 flex-1">
+                      {/* Nombre ........ precio, con puntitos en el medio */}
+                      <div className="flex items-baseline gap-2">
+                        <p className="font-medium">{servicio.nombre}</p>
+                        <span className="flex-1 border-b border-dotted border-zinc-600" />
+                        <p className="font-semibold">{formatoPesos(servicio.precio)}</p>
+                      </div>
+                      <p className="text-xs text-suave">{servicio.duracion_min} min</p>
                     </div>
-                    <p className="text-xs text-suave">{servicio.duracion_min} min</p>
                   </li>
                 ))}
               </ul>

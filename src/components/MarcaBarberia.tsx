@@ -1,13 +1,14 @@
 // El logo y la foto de fondo de cada barbería, según su plan (ver aspectoDe).
 /* eslint-disable @next/next/no-img-element -- los logos vienen de Supabase y no tienen un tamaño fijo */
 import { Scissors } from "lucide-react";
+import Escudo from "./Escudo";
 import { aspectoDe, INTEGRADO, type Barberia } from "@/lib/barberia";
 import FondoFoto from "./FondoFoto";
 import Logo, { MarcaLogo } from "./Logo";
 
 type Datos = Pick<Barberia, "slug" | "plan" | "logo_url" | "fondo_url">;
 
-// La foto de fondo fija. Sin foto, queda el fondo oscuro normal de la app.
+// La foto de fondo fija. Sin foto, queda el fondo gris carbón normal de la app.
 export function FondoBarberia({ barberia }: { barberia: Datos }) {
   const { fondo } = aspectoDe(barberia);
   if (!fondo) return null;
@@ -21,10 +22,8 @@ export function PortadaBarberia({ barberia, nombre }: { barberia: Datos; nombre:
   if (!logo) {
     return (
       <>
-        <span className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-white/70">
-          <Scissors size={36} />
-        </span>
-        <h1 className="texto-plata mt-5 text-4xl font-bold tracking-[0.08em] uppercase">{nombre}</h1>
+        <Escudo className="w-32 drop-shadow-[0_0_30px_rgb(201_164_92/0.25)]" />
+        <h1 className="mt-5 text-4xl font-bold tracking-[0.08em] uppercase">{nombre}</h1>
       </>
     );
   }

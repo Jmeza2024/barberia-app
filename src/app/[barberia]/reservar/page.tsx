@@ -1,7 +1,7 @@
 // Página /[barberia]/reservar. El servidor trae los servicios y los barberos, y se los
 // pasa al componente <Reserva>, que corre en el celular y maneja los pasos.
 import { notFound } from "next/navigation";
-import { buscarBarberia } from "@/lib/barberia";
+import { buscarBarberia, claseAspecto } from "@/lib/barberia";
 import Reserva from "./Reserva";
 import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
@@ -30,7 +30,7 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
   ]);
 
   return (
-    <main className="publico mx-auto max-w-md px-4 py-6">
+    <main className={`${claseAspecto(barberia)} mx-auto max-w-md px-4 py-6`}>
       <FondoBarberia barberia={barberia} />
       <VolverInicio href={`/${barberia.slug}`} />
       <h1 className="mt-3 text-3xl font-bold uppercase">Reservar cita</h1>

@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 /*
-  Colores de la barbería: negro, gris y blanco (lo que pidió el dueño).
+  Colores de la barbería: gris carbón, gris y blanco. El fondo era casi negro
+  y se aclaró a gris carbón para que no se vea tan oscuro.
   Se definen una sola vez aquí y Tailwind crea las clases solas:
   bg-fondo, bg-tarjeta, border-borde, text-suave, etc.
   Si algún día quieren otro tono, se cambia solo en este archivo.
 */
 @theme {
-  --color-fondo: #0b0b0c; /* fondo de toda la app */
-  --color-tarjeta: rgb(24 24 27 / 0.82); /* tarjetas: un poco transparentes, deja ver el fondo */
-  --color-borde: #2e2e33; /* líneas y bordes */
-  --color-suave: #a1a1aa; /* texto secundario: duración, "con Carlos" */
+  --color-fondo: #232428; /* fondo de toda la app: gris carbón */
+  --color-tarjeta: rgb(44 45 50 / 0.85); /* tarjetas: un poco transparentes, deja ver el fondo */
+  --color-borde: #46474e; /* líneas y bordes */
+  --color-suave: #b5b0a6; /* texto secundario: duración, "con Carlos" */
   --color-texto: #f4f4f5; /* texto principal y precios */
-  --color-boton: #27272a; /* botones secundarios */
+  --color-boton: #34353b; /* botones secundarios */
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-titulo: var(--font-oswald), var(--font-inter), sans-serif;
@@ -24,7 +25,7 @@
 }
 
 /*
-  El fondo: negro con tres capas encima.
+  El fondo: gris carbón con tres capas encima.
   1. Una luz suave arriba (como un foco sobre el sillón).
   2. Un patrón art déco de abanicos (public/patron.svg), casi invisible.
   3. Un grano fino (body::after) que le da textura de papel o cuero.
@@ -142,4 +143,39 @@ h1 {
 .publico {
   --color-tarjeta: rgb(255 255 255 / 0.03);
   --color-borde: rgb(255 255 255 / 0.22);
+}
+
+/*
+  Plan estándar: los detalles plateados pasan a dorado (botón principal,
+  títulos, bordes y el campo que se está llenando). Se activa con la clase
+  "dorado" en el <main> de las páginas de clientes (ver claseAspecto).
+*/
+.dorado {
+  --color-borde: rgb(201 164 92 / 0.35);
+}
+.dorado .boton-plata {
+  background-image: linear-gradient(180deg, #e2c690 0%, #c9a45c 100%);
+  color: #1d1b16;
+  box-shadow:
+    0 10px 30px -12px rgb(201 164 92 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.dorado h1,
+.dorado .texto-plata {
+  background-image: linear-gradient(180deg, #f1ddb0 20%, #c9a45c 100%);
+}
+.dorado .capa-foto {
+  background-image: linear-gradient(to bottom, rgb(35 36 40 / 0.55), rgb(35 36 40 / 0.78) 45%, rgb(35 36 40 / 0.95));
+}
+.dorado input:not([type="checkbox"]):focus,
+.dorado select:focus,
+.dorado textarea:focus,
+.dorado .rounded-xl.border:focus-within,
+.dorado .rounded-xl.border-2:focus-within,
+.dorado .rounded-2xl.border:focus-within {
+  border-color: #c9a45c;
+  box-shadow: 0 0 0 3px rgb(201 164 92 / 0.25);
+}
+.dorado input[type="checkbox"] {
+  accent-color: #c9a45c;
 }
