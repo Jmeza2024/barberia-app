@@ -45,7 +45,7 @@ export async function crearCitaEquipo(
 
   const { data: cliente, error: errorCliente } = await supabase
     .from("clientes")
-    .upsert({ nombre: valores.nombre, telefono }, { onConflict: "telefono" })
+    .upsert({ nombre: valores.nombre, telefono }, { onConflict: "barberia_id,telefono" })
     .select("id")
     .single();
   if (errorCliente || !cliente) return fallo(`No se pudo guardar el cliente: ${errorCliente?.message}`);

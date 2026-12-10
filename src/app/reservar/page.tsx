@@ -1,6 +1,7 @@
 // Página /reservar. El servidor trae los servicios y los barberos, y se los
 // pasa al componente <Reserva>, que corre en el celular y maneja los pasos.
-import { crearClienteServidor } from "@/lib/supabase/server";
+import { notFound } from "next/navigation";
+import { buscarBarberia } from "@/lib/barberia";
 import Reserva from "./Reserva";
 import FondoFoto from "@/components/FondoFoto";
 import VolverInicio from "@/components/VolverInicio";
@@ -8,18 +9,24 @@ import VolverInicio from "@/components/VolverInicio";
 export const dynamic = "force-dynamic";
 
 export default async function PaginaReservar() {
-  const supabase = await crearClienteServidor();
+  const { supabase, barberia } = await buscarBarberia();
+  if (!barberia) notFound();
 
   const [servicios, estilistas, relacion, negocio] = await Promise.all([
     supabase
       .from("servicios")
       .select("id, nombre, categoria, precio, duracion_min")
+      .eq("barberia_id", barberia.id)
       .eq("activo", true)
       .order("categoria")
       .order("precio"),
-    supabase.from("estilistas_publicos").select("id, nombre, foto_url").order("nombre"),
-    supabase.from("estilista_servicios").select("estilista_id, servicio_id"),
-    supabase.from("negocio").select("dias_para_reservar").single(),
+    supabase
+      .from("estilistas_publicos")
+      .select("id, nombre, foto_url")
+      .eq("barberia_id", barberia.id)
+      .order("nombre"),
+    supabase.from("estilista_servicios").select("estilista_id, servicio_id").eq("barberia_id", barberia.id),
+    supabase.from("negocio").select("dias_para_reservar").eq("barberia_id", barberia.id).single(),
   ]);
 
   return (
