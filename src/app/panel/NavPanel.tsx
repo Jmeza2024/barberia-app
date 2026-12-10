@@ -3,6 +3,7 @@
 // las apps (así nada queda cortado). En pantallas grandes va arriba.
 // Es un componente de cliente porque usa usePathname() para saber en qué
 // página estamos y resaltar ese botón.
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -31,7 +32,7 @@ export default function NavPanel({ esDueno }: { esDueno: boolean }) {
     { href: "/panel/recordatorios", nombre: "Recordar", icono: Bell },
   ];
   const otras: Opcion[] = [
-    { href: "/panel/productos", nombre: "Productos", icono: Package },
+    ...(PRODUCTOS_ACTIVOS ? [{ href: "/panel/productos", nombre: "Productos", icono: Package }] : []),
     { href: "/panel/horario", nombre: "Horario", icono: Clock },
     { href: "/panel/qr", nombre: "Mi QR", icono: QrCode },
     ...(esDueno

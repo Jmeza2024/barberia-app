@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BarChart3, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Shield, Users } from "lucide-react";
 import { esAdmin, obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../../ingresar/acciones";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 const estiloFila = "flex w-full items-center gap-3 px-4 py-4";
 
@@ -11,7 +12,9 @@ export default async function PaginaMas() {
   const esDueno = perfil?.rol === "dueno";
 
   const opciones = [
-    { href: "/panel/productos", nombre: "Productos", detalle: "Precios y unidades", icono: Package },
+    ...(PRODUCTOS_ACTIVOS
+      ? [{ href: "/panel/productos", nombre: "Productos", detalle: "Precios y unidades", icono: Package }]
+      : []),
     {
       href: "/panel/horario",
       nombre: "Horario y días libres",

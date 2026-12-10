@@ -1,6 +1,7 @@
 // Página /panel/ventas: lo que se vendió en un día. Cortes, productos,
 // ganancias y, para el dueño, cuánto vendió cada barbero.
 // Igual que en la agenda, RLS hace que el barbero solo vea sus ventas.
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { obtenerPerfil } from "@/lib/sesion";
@@ -80,10 +81,10 @@ export default async function PaginaVentas({
       </nav>
 
       {/* Los cuatro números del día */}
-      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className={`mt-6 grid grid-cols-2 gap-2 ${PRODUCTOS_ACTIVOS ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
         <Cifra titulo="Cortes" valor={String(resumen.cortes)} />
         <Cifra titulo="Servicios" valor={formatoPesos(resumen.servicios)} />
-        <Cifra titulo="Productos" valor={formatoPesos(resumen.productos)} />
+        {PRODUCTOS_ACTIVOS && <Cifra titulo="Productos" valor={formatoPesos(resumen.productos)} />}
         <Cifra titulo="Total" valor={formatoPesos(resumen.total)} resaltar />
       </div>
 
@@ -106,7 +107,7 @@ export default async function PaginaVentas({
                 <th className="py-1 font-normal">Barbero</th>
                 <th className="py-1 text-right font-normal">Cortes</th>
                 <th className="py-1 text-right font-normal">Servicios</th>
-                <th className="py-1 text-right font-normal">Productos</th>
+                {PRODUCTOS_ACTIVOS && <th className="py-1 text-right font-normal">Productos</th>}
                 <th className="py-1 text-right font-normal">Total</th>
               </tr>
             </thead>
@@ -116,7 +117,7 @@ export default async function PaginaVentas({
                   <td className="py-2">{b.nombre}</td>
                   <td className="py-2 text-right">{b.cortes}</td>
                   <td className="py-2 text-right">{formatoPesos(b.servicios)}</td>
-                  <td className="py-2 text-right">{formatoPesos(b.productos)}</td>
+                  {PRODUCTOS_ACTIVOS && <td className="py-2 text-right">{formatoPesos(b.productos)}</td>}
                   <td className="py-2 text-right font-semibold">{formatoPesos(b.total)}</td>
                 </tr>
               ))}

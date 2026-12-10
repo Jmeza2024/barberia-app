@@ -64,7 +64,7 @@ export default function FormularioVenta({ servicios, productos, barberos, miId }
 
       <div className="space-y-2">
         <select name="servicio" value={servicio} onChange={(e) => elegirServicio(e.target.value)} className={estiloCampo}>
-          <option value="">Sin servicio (solo productos)</option>
+          <option value="">{productos.length > 0 ? "Sin servicio (solo productos)" : "Elige el servicio"}</option>
           {servicios.map((s) => (
             <option key={s.id} value={s.id}>
               {s.nombre} · {formatoPesos(Number(s.precio))}

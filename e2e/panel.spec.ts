@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { PRODUCTOS_ACTIVOS } from "../src/lib/funciones";
 import { BARBERO, DUENO, HAY_BARBERO, HAY_DUENO, SIN_USUARIO, ingresar, sinErrores } from "./ayuda";
 
 test.describe("Ingreso", () => {
@@ -26,7 +27,7 @@ test.describe("Panel del dueño", () => {
     ["/panel/nueva-cita", "Nueva cita"],
     ["/panel/ventas", /^Ventas/],
     ["/panel/ventas/nueva", "Registrar venta"],
-    ["/panel/productos", "Productos"],
+    ...(PRODUCTOS_ACTIVOS ? ([["/panel/productos", "Productos"]] as [string, string][]) : []),
     ["/panel/servicios", "Servicios y precios"],
     ["/panel/barberos", "Barberos"],
     ["/panel/recordatorios", "Recordatorios"],

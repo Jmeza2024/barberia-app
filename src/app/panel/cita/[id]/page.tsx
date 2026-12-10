@@ -23,6 +23,7 @@ import { mensajeCambiada, mensajeCancelada, mensajePremio } from "@/lib/mensajes
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
 import { direccionSitio } from "@/lib/sitio";
 import { cambiarHora, cancelarCita, marcarEstado } from "./acciones";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 export const dynamic = "force-dynamic";
 
@@ -213,7 +214,7 @@ export default async function PaginaCitaEquipo({
           href={`/panel/ventas/${venta.id}`}
           className="mt-4 inline-block rounded-xl border border-borde bg-tarjeta px-4 py-3 text-sm font-semibold"
         >
-          Ver venta · agregar productos
+          {PRODUCTOS_ACTIVOS ? "Ver venta · agregar productos" : "Ver venta"}
         </Link>
       )}
 

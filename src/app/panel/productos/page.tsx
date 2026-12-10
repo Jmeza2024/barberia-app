@@ -4,6 +4,8 @@ import { obtenerPerfil } from "@/lib/sesion";
 import { formatoPesos } from "@/lib/formato";
 import FormularioProducto from "./FormularioProducto";
 import { cambiarActivoProducto, cambiarPrecioProducto, sumarUnidades } from "./acciones";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
+import { redirect } from "next/navigation";
 
 type Producto = {
   id: string;
@@ -18,6 +20,8 @@ const estiloCampo = "w-24 rounded-lg border border-borde bg-transparent p-2";
 const estiloBoton = "rounded-lg border border-borde px-3 py-2";
 
 export default async function PaginaProductos() {
+  // Apagado por ahora (ver src/lib/funciones.ts).
+  if (!PRODUCTOS_ACTIVOS) redirect("/panel");
   const { supabase, perfil } = await obtenerPerfil();
   const esDueno = perfil?.rol === "dueno";
 
