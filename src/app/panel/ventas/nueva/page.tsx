@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { obtenerPerfil } from "@/lib/sesion";
 import FormularioVenta from "./FormularioVenta";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 export default async function PaginaNuevaVenta() {
   const { supabase, perfil } = await obtenerPerfil();
@@ -27,12 +28,12 @@ export default async function PaginaNuevaVenta() {
       </Link>
       <h1 className="mt-3 text-2xl font-bold">Registrar venta</h1>
       <p className="mt-1 text-sm text-suave">
-        Las citas atendidas se registran solas. Usa esto para quien llegó sin cita o solo compró un
-        producto.
+        Las citas atendidas se registran solas. Usa esto para quien llegó sin cita
+        {PRODUCTOS_ACTIVOS ? " o solo compró un producto" : ""}.
       </p>
       <FormularioVenta
         servicios={servicios ?? []}
-        productos={productos ?? []}
+        productos={PRODUCTOS_ACTIVOS ? (productos ?? []) : []}
         barberos={barberos}
         miId={perfil?.id ?? ""}
       />

@@ -5,7 +5,7 @@ import { sinErrores } from "./ayuda";
 const B = process.env.E2E_BARBERIA ?? "navia";
 
 test.describe("Páginas para clientes", () => {
-  test("inicio: logo, botón de reservar, servicios y productos", async ({ page }) => {
+  test("inicio: logo, botón de reservar y servicios", async ({ page }) => {
     await page.goto(`/${B}`);
     await expect(page).toHaveTitle(/Navia Barber Studio/);
     await expect(page.getByRole("heading", { name: "Servicios" })).toBeVisible();

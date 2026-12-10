@@ -6,6 +6,7 @@ import { obtenerPerfil } from "@/lib/sesion";
 import { fechaEnBogota, formatoFechaLarga, formatoHora, formatoPesos, hoyEnBogota } from "@/lib/formato";
 import { columnasVenta, nombreFormaPago, ordenarLineas, type FormaPago, type Venta } from "@/lib/ventas";
 import { agregarProducto, anularVenta, cambiarFormaPago, cambiarPrecio } from "./acciones";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 const estiloCampo = "rounded-lg border border-borde bg-transparent p-2 text-sm";
 const estiloBoton = "rounded-lg border border-borde px-3 py-2 text-sm";
@@ -111,7 +112,7 @@ export default async function PaginaVenta({
       </form>
 
       {/* Agregar un producto */}
-      {!!productos?.length && (
+      {PRODUCTOS_ACTIVOS && !!productos?.length && (
         <form
           action={agregarProducto.bind(null, venta.id)}
           className="mt-6 space-y-2 rounded-xl border border-borde bg-tarjeta p-4"

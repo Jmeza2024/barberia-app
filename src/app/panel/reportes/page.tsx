@@ -7,6 +7,7 @@ import { enlaceCompartirWhatsApp, formatoPesos, partesDeFecha } from "@/lib/form
 import { leerPeriodo, parametrosDe, type TipoPeriodo } from "@/lib/periodos";
 import { armarReporte, reporteEnTexto } from "@/lib/reportes";
 import { cambiarPorcentaje } from "./acciones";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 const pestanas: { tipo: TipoPeriodo; nombre: string }[] = [
   { tipo: "dia", nombre: "Día" },
@@ -83,10 +84,12 @@ export default async function PaginaReportes({
         <Cifra titulo="Comisiones" valor={formatoPesos(t.comision)} />
         <Cifra titulo="Para el negocio" valor={formatoPesos(t.negocio)} resaltar />
       </div>
-      <p className="mt-2 text-xs text-suave">
-        Servicios {formatoPesos(t.servicios)} · Productos {formatoPesos(t.productos)}. La comisión se
-        calcula solo sobre los servicios; los productos quedan para el negocio.
-      </p>
+      {PRODUCTOS_ACTIVOS && (
+        <p className="mt-2 text-xs text-suave">
+          Servicios {formatoPesos(t.servicios)} · Productos {formatoPesos(t.productos)}. La comisión se
+          calcula solo sobre los servicios; los productos quedan para el negocio.
+        </p>
+      )}
 
       {/* Cada barbero */}
       <h2 className="mt-6 font-semibold">Por barbero</h2>
@@ -98,8 +101,8 @@ export default async function PaginaReportes({
               <p className="font-semibold">{formatoPesos(b.total)}</p>
             </div>
             <p className="text-sm text-suave">
-              {b.cortes} corte(s) · servicios {formatoPesos(b.servicios)} · productos{" "}
-              {formatoPesos(b.productos)}
+              {b.cortes} corte(s) · servicios {formatoPesos(b.servicios)}
+              {PRODUCTOS_ACTIVOS && ` · productos ${formatoPesos(b.productos)}`}
             </p>
             <form
               action={cambiarPorcentaje.bind(null, b.id)}

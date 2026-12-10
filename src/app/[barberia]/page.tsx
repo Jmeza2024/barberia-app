@@ -7,6 +7,7 @@ import { CalendarPlus, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "l
 import Adorno from "@/components/Adorno";
 import { enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
 import { FondoBarberia, PortadaBarberia } from "@/components/MarcaBarberia";
+import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 // Le dice a Next.js que vuelva a pedir los datos en cada visita,
 // para que un cambio de precio se vea de inmediato.
@@ -40,7 +41,9 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
       .order("categoria")
       .order("precio"),
     // Solo nombre, precio y si está agotado: el costo y las unidades no salen.
-    supabase.rpc("productos_a_la_venta", { p_barberia: barberia.id }),
+    PRODUCTOS_ACTIVOS
+      ? supabase.rpc("productos_a_la_venta", { p_barberia: barberia.id })
+      : Promise.resolve({ data: [] }),
   ]);
 
   // Agrupa los servicios por categoría: { Cortes: [...], Barba: [...] }
