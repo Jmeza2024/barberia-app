@@ -174,15 +174,37 @@ export async function registrarPago(id: string) {
   volver(`Pago registrado. Queda pagada hasta el ${data}.`);
 }
 
-// Cambia el precio al mes y la fecha hasta la que tiene pagado.
+// Cambia el precio al mes, la fecha en que empezó y hasta cuándo tiene pagado.
+// Si se cambia la fecha de inicio y no se toca la de pago, el pago queda
+// un mes después del inicio.
 export async function guardarCobro(id: string, datos: FormData) {
   const { supabase } = await exigirAdmin();
   if (!UUID.test(id)) volver("Barbería no válida");
+  const fecha = /^\d{4}-\d{2}-\d{2}$/;
   const precio = Math.round(Number(String(datos.get("precio") ?? "").replace(/\D/g, "")) || 0);
-  const fecha = String(datos.get("pagado_hasta") ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) volver("Elige la fecha hasta la que tiene pagado");
-  const { error } = await supabase.from("barberias").update({ precio_mensual: precio, pagado_hasta: fecha }).eq("id", id);
+  const desde = String(datos.get("cobro_desde") ?? "");
+  const desdeAntes = String(datos.get("cobro_desde_antes") ?? "");
+  let hasta = String(datos.get("pagado_hasta") ?? "");
+  const hastaAntes = String(datos.get("pagado_hasta_antes") ?? "");
+  if (!fecha.test(desde)) volver("Elige la fecha en que empezó");
+  if (!fecha.test(hasta)) volver("Elige la fecha del próximo pago");
+
+  if (desde !== desdeAntes && hasta === hastaAntes) hasta = sumarMes(desde);
+  if (hasta < desde) volver("El próximo pago no puede ser antes de la fecha en que empezó");
+
+  const { error } = await supabase
+    .from("barberias")
+    .update({ precio_mensual: precio, cobro_desde: desde, pagado_hasta: hasta })
+    .eq("id", id);
   if (error) volver(`No se pudo guardar: ${error.message}`);
   revalidatePath("/admin");
   volver("Mensualidad guardada");
+}
+
+// "2026-01-31" -> "2026-02-28": un mes después (si el mes es más corto, el último día).
+function sumarMes(fecha: string) {
+  const [a, m, d] = fecha.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(a, m + 1, 0)).getUTCDate();
+  const r = new Date(Date.UTC(a, m, Math.min(d, ultimo)));
+  return r.toISOString().slice(0, 10);
 }

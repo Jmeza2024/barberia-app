@@ -27,8 +27,8 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
   const { data } = await supabase.rpc("listar_barberias");
   const barberias = (data ?? []) as Fila[];
   // El logo, la foto y la mensualidad de cada una (el administrador puede leer todas).
-  type Extra = { logo_url: string | null; fondo_url: string | null; precio_mensual: number; pagado_hasta: string | null };
-  const { data: extras } = await supabase.from("barberias").select("id, logo_url, fondo_url, precio_mensual, pagado_hasta");
+  type Extra = { logo_url: string | null; fondo_url: string | null; precio_mensual: number; pagado_hasta: string | null; cobro_desde: string | null };
+  const { data: extras } = await supabase.from("barberias").select("id, logo_url, fondo_url, precio_mensual, pagado_hasta, cobro_desde");
   const marcaDe = new Map((extras ?? []).map((m) => [m.id as string, m as Extra]));
   const activas = barberias.filter((b) => b.activa).length;
 
@@ -93,6 +93,7 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
               id={b.id}
               precio={marcaDe.get(b.id)?.precio_mensual ?? 0}
               pagadoHasta={marcaDe.get(b.id)?.pagado_hasta ?? null}
+              cobroDesde={marcaDe.get(b.id)?.cobro_desde ?? null}
             />
             {b.plan === "personalizado" ? (
               <Imagenes id={b.id} logo={marcaDe.get(b.id)?.logo_url ?? null} fondo={marcaDe.get(b.id)?.fondo_url ?? null} />

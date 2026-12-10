@@ -8,10 +8,12 @@ export default function Mensualidad({
   id,
   precio,
   pagadoHasta,
+  cobroDesde,
 }: {
   id: string;
   precio: number;
   pagadoHasta: string | null;
+  cobroDesde: string | null;
 }) {
   const dias = diasParaPagar(pagadoHasta);
   const estado =
@@ -31,14 +33,15 @@ export default function Mensualidad({
             Mensualidad {precio > 0 ? formatoPesos(precio) : "(sin precio)"} ·{" "}
             <span className={estado.color}>{estado.texto}</span>
           </p>
-          {pagadoHasta && <p className="text-xs text-suave">Pagada hasta el {fechaBonita(pagadoHasta).toLowerCase()}</p>}
+          {cobroDesde && <p className="text-xs text-suave">Empezó el {fechaBonita(cobroDesde).toLowerCase()}</p>}
+          {pagadoHasta && <p className="text-xs text-suave">Próximo pago: {fechaBonita(pagadoHasta).toLowerCase()}</p>}
         </div>
         <form action={registrarPago.bind(null, id)}>
           <button className="rounded-lg border border-emerald-500/70 px-3 py-2 text-emerald-300">Marcar pagado (1 mes)</button>
         </form>
       </div>
       <details className="mt-2">
-        <summary className="cursor-pointer text-xs text-suave underline">Cambiar precio o fecha</summary>
+        <summary className="cursor-pointer text-xs text-suave underline">Cambiar precio o fechas</summary>
         <form action={guardarCobro.bind(null, id)} className="mt-2 flex flex-wrap items-end gap-2">
           <label className="text-xs">
             Precio al mes
@@ -51,7 +54,18 @@ export default function Mensualidad({
             />
           </label>
           <label className="text-xs">
-            Pagada hasta
+            Empezó el
+            <input
+              name="cobro_desde"
+              type="date"
+              required
+              defaultValue={cobroDesde ?? ""}
+              className="mt-1 block rounded-lg border border-borde bg-transparent p-2 text-sm"
+            />
+          </label>
+          <input type="hidden" name="cobro_desde_antes" value={cobroDesde ?? ""} />
+          <label className="text-xs">
+            Próximo pago
             <input
               name="pagado_hasta"
               type="date"
@@ -60,7 +74,11 @@ export default function Mensualidad({
               className="mt-1 block rounded-lg border border-borde bg-transparent p-2 text-sm"
             />
           </label>
+          <input type="hidden" name="pagado_hasta_antes" value={pagadoHasta ?? ""} />
           <button className="rounded-lg border border-borde px-3 py-2 text-xs">Guardar</button>
+          <p className="w-full text-xs text-suave">
+            Si cambias solo la fecha en que empezó, el próximo pago queda un mes después.
+          </p>
         </form>
       </details>
     </div>
