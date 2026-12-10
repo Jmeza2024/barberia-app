@@ -42,7 +42,7 @@ test.describe("Seguridad de la base de datos", () => {
   });
 
   test("un visitante no puede anular ventas ni ver reportes", async ({ request }) => {
-    for (const fn of ["anular_venta", "reporte_por_dia", "registrar_venta", "datos_tarjeta", "mi_barberia_id", "crear_barberia", "listar_barberias"]) {
+    for (const fn of ["anular_venta", "reporte_por_dia", "registrar_venta", "datos_tarjeta", "mi_barberia_id", "crear_barberia", "listar_barberias", "liberar_citas_sin_pago"]) {
       const r = await request.post(`${URL}/rest/v1/rpc/${fn}`, { headers: h, data: {} });
       expect(r.ok(), `${fn} debe estar cerrado para visitantes`).toBe(false);
     }
