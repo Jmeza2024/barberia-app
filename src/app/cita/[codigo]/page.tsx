@@ -23,6 +23,7 @@ type Cita = {
   sellos: number;
   meta: number;
   gratis_disponibles: number;
+  barberia: string;
 };
 
 export default async function PaginaCita({
@@ -110,7 +111,7 @@ export default async function PaginaCita({
         </form>
       )}
 
-      <VolverInicio className="mt-6" />
+      <VolverInicio href={`/${cita.barberia}`} className="mt-6" />
     </main>
   );
 }
