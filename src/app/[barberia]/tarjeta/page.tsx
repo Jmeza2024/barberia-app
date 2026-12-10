@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
 import { notFound } from "next/navigation";
-import { buscarBarberia } from "@/lib/barberia";
+import { buscarBarberia, claseAspecto } from "@/lib/barberia";
 import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
@@ -32,7 +32,7 @@ export default async function PaginaTarjeta({
   const meta = negocio?.cortes_para_premio ?? 10;
 
   return (
-    <main className="publico mx-auto max-w-md px-4 py-6">
+    <main className={`${claseAspecto(barberia)} mx-auto max-w-md px-4 py-6`}>
       <FondoBarberia barberia={barberia} />
       <VolverInicio href={`/${barberia.slug}`} />
       <h1 className="mt-3 text-3xl font-bold uppercase">Mi tarjeta</h1>
