@@ -208,3 +208,49 @@ function sumarMes(fecha: string) {
   const r = new Date(Date.UTC(a, m, Math.min(d, ultimo)));
   return r.toISOString().slice(0, 10);
 }
+
+// ---------- Ganancias ----------
+
+const CONCEPTOS = ["mensualidad", "instalacion", "personalizacion", "otro"] as const;
+
+function volverGanancias(texto: string): never {
+  redirect(`/admin/ganancias?aviso=${encodeURIComponent(texto)}`);
+}
+
+// Anota un cobro: la venta del sistema, el logo y fondo, u otra cosa.
+// Una mensualidad anotada aquí no corre la fecha de pago; para eso está "Marcar pagado".
+export async function registrarCobro(datos: FormData) {
+  const { supabase } = await exigirAdmin();
+  const barberia = String(datos.get("barberia") ?? "");
+  const concepto = String(datos.get("concepto") ?? "");
+  const monto = Math.round(Number(String(datos.get("monto") ?? "").replace(/\D/g, "")) || 0);
+  const fecha = String(datos.get("fecha") ?? "");
+  const nota = String(datos.get("nota") ?? "").trim().slice(0, 200) || null;
+
+  if (!UUID.test(barberia)) volverGanancias("Elige la barbería");
+  if (!CONCEPTOS.includes(concepto as (typeof CONCEPTOS)[number])) volverGanancias("Elige qué le cobraste");
+  if (monto <= 0) volverGanancias("Escribe cuánto le cobraste");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) volverGanancias("Elige la fecha del cobro");
+
+  const { error } = await supabase.from("pagos").insert({
+    barberia_id: barberia,
+    concepto,
+    monto,
+    nota,
+    // Al mediodía de Colombia, para que no cambie de día por la hora.
+    pagado_en: `${fecha}T12:00:00-05:00`,
+  });
+  if (error) volverGanancias(`No se pudo guardar: ${error.message}`);
+  revalidatePath("/admin/ganancias");
+  volverGanancias("Cobro guardado");
+}
+
+// Borra un cobro anotado por error. No cambia la fecha de pago de la barbería.
+export async function borrarCobro(id: string) {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id)) volverGanancias("Cobro no válido");
+  const { error } = await supabase.from("pagos").delete().eq("id", id);
+  if (error) volverGanancias(`No se pudo borrar: ${error.message}`);
+  revalidatePath("/admin/ganancias");
+  volverGanancias("Cobro borrado");
+}
