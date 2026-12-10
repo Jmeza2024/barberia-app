@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { esAdmin, obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../ingresar/acciones";
 import NavPanel from "./NavPanel";
+import AvisoMensualidad from "./AvisoMensualidad";
+import { diasParaPagar } from "@/lib/mensualidad";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +40,10 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
       <main className="mx-auto max-w-sm px-4 py-16">
         <h1 className="text-xl font-bold">La barbería está suspendida</h1>
         <p className="mt-2 text-sm text-suave">
+          {(diasParaPagar(perfil.pagado_hasta) ?? 0) < 0 ? "Se venció la mensualidad. " : ""}
           Por ahora no se puede usar el panel ni reservar en la página. Comunícate con quien te dio
           el sistema para volver a activarla.
+          {process.env.DATOS_PAGO?.trim() ? ` Puedes pagar a: ${process.env.DATOS_PAGO.trim()}.` : ""}
         </p>
         <form action={cerrarSesion} className="mt-6">
           <button className="underline">Salir</button>
@@ -69,6 +73,7 @@ export default async function LayoutPanel({ children }: { children: React.ReactN
           </button>
         </form>
       </header>
+      {esDueno && <AvisoMensualidad pagadoHasta={perfil.pagado_hasta} precio={perfil.precio_mensual} />}
       <div className="py-6">{children}</div>
     </div>
   );

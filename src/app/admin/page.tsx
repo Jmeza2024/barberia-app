@@ -6,6 +6,7 @@ import Aviso from "@/components/Aviso";
 import { exigirAdmin } from "@/lib/sesion";
 import { cambiarActiva, cambiarPlan } from "./acciones";
 import Imagenes from "./Imagenes";
+import Mensualidad from "./Mensualidad";
 
 type Fila = {
   id: string;
@@ -25,9 +26,10 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
   const { supabase } = await exigirAdmin();
   const { data } = await supabase.rpc("listar_barberias");
   const barberias = (data ?? []) as Fila[];
-  // El logo y la foto de cada una (el administrador puede leer todas).
-  const { data: marcas } = await supabase.from("barberias").select("id, logo_url, fondo_url");
-  const marcaDe = new Map((marcas ?? []).map((m) => [m.id as string, m as { logo_url: string | null; fondo_url: string | null }]));
+  // El logo, la foto y la mensualidad de cada una (el administrador puede leer todas).
+  type Extra = { logo_url: string | null; fondo_url: string | null; precio_mensual: number; pagado_hasta: string | null };
+  const { data: extras } = await supabase.from("barberias").select("id, logo_url, fondo_url, precio_mensual, pagado_hasta");
+  const marcaDe = new Map((extras ?? []).map((m) => [m.id as string, m as Extra]));
   const activas = barberias.filter((b) => b.activa).length;
 
   return (
@@ -87,6 +89,11 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
                 </button>
               </form>
             </div>
+            <Mensualidad
+              id={b.id}
+              precio={marcaDe.get(b.id)?.precio_mensual ?? 0}
+              pagadoHasta={marcaDe.get(b.id)?.pagado_hasta ?? null}
+            />
             {b.plan === "personalizado" ? (
               <Imagenes id={b.id} logo={marcaDe.get(b.id)?.logo_url ?? null} fondo={marcaDe.get(b.id)?.fondo_url ?? null} />
             ) : (
