@@ -22,7 +22,9 @@ import { colorEstado, nombreEstado, type EstadoCita } from "@/lib/estados";
 import { mensajeCambiada, mensajeCancelada, mensajePremio } from "@/lib/mensajes";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
 import { direccionSitio } from "@/lib/sitio";
-import { cambiarHora, cancelarCita, marcarEstado } from "./acciones";
+import { cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
+import FormConfirmar from "@/components/FormConfirmar";
+import { colorAnticipo, nombreAnticipo, type EstadoAnticipo } from "@/lib/anticipo";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +39,10 @@ type Cita = {
   codigo_cancelacion: string;
   gratis: boolean;
   cliente_id: string;
+  anticipo: number | null;
+  anticipo_estado: EstadoAnticipo | null;
+  anticipo_vence: string | null;
+  comprobante: string | null;
   servicios: { id: string; nombre: string; precio: number; duracion_min: number } | null;
   clientes: { nombre: string; telefono: string } | null;
   estilistas: { id: string; nombre: string } | null;
@@ -60,7 +66,7 @@ export default async function PaginaCitaEquipo({
   const { data: cita } = await supabase
     .from("citas")
     .select(
-      "id, inicio, fin, estado, nota, motivo_cancelacion, codigo_cancelacion, gratis, cliente_id, servicios(id, nombre, precio, duracion_min), clientes(nombre, telefono), estilistas(id, nombre)",
+      "id, inicio, fin, estado, nota, motivo_cancelacion, codigo_cancelacion, gratis, cliente_id, anticipo, anticipo_estado, anticipo_vence, comprobante, servicios(id, nombre, precio, duracion_min), clientes(nombre, telefono), estilistas(id, nombre)",
     )
     .eq("id", id)
     .maybeSingle<Cita>();
@@ -96,6 +102,11 @@ export default async function PaginaCitaEquipo({
     supabase.from("negocio").select("cortes_para_premio").single(),
   ]);
   const tarjeta = (datosTarjeta as Tarjeta[] | null)?.[0];
+
+  // La foto del comprobante es privada: se abre con un enlace que dura 10 minutos.
+  const fotoComprobante = cita.comprobante
+    ? (await supabase.storage.from("comprobantes").createSignedUrl(cita.comprobante, 600)).data?.signedUrl
+    : null;
 
   const sitio = direccionSitio(await headers());
   // Mensaje listo para avisar al cliente por WhatsApp (los textos están en src/lib/mensajes.ts).
@@ -178,6 +189,54 @@ export default async function PaginaCitaEquipo({
           <p className="mt-2 text-sm text-red-400">Motivo: {cita.motivo_cancelacion}</p>
         )}
       </div>
+
+      {/* Anticipo: la foto del comprobante y aprobarla o rechazarla */}
+      {cita.anticipo && cita.anticipo_estado && (
+        <div className="mt-4 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-semibold">
+              {cita.anticipo >= cita.servicios.precio ? "Pago completo" : "Anticipo"}: {formatoPesos(cita.anticipo)}
+            </p>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${colorAnticipo[cita.anticipo_estado]}`}>
+              {nombreAnticipo[cita.anticipo_estado]}
+            </span>
+          </div>
+          {cita.anticipo_estado === "aprobado" && cita.anticipo < cita.servicios.precio && (
+            <p className="mt-1 text-suave">Falta cobrar en la barbería: {formatoPesos(cita.servicios.precio - cita.anticipo)}</p>
+          )}
+          {(cita.anticipo_estado === "pendiente" || cita.anticipo_estado === "rechazado") && confirmada && (
+            <p className="mt-1 text-suave">
+              El cliente tiene hasta las {formatoHora(cita.anticipo_vence!)} para subir el comprobante. Si no, la cita
+              se cancela sola.
+            </p>
+          )}
+          {fotoComprobante && (
+            <a href={fotoComprobante} target="_blank" rel="noreferrer" className="mt-3 block">
+              {/* eslint-disable-next-line @next/next/no-img-element -- enlace firmado de Supabase, cambia cada vez */}
+              <img src={fotoComprobante} alt="Comprobante de pago" className="max-h-80 rounded-lg border border-borde" />
+              <span className="mt-1 block text-xs underline">Ver la foto completa</span>
+            </a>
+          )}
+          {cita.anticipo_estado === "por_revisar" && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <FormConfirmar
+                action={revisarComprobante.bind(null, cita.id, true)}
+                pregunta={`¿Seguro que ya te llegaron los ${formatoPesos(cita.anticipo)}?`}
+              >
+                <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black">
+                  ✓ Sí llegó el pago
+                </button>
+              </FormConfirmar>
+              <FormConfirmar
+                action={revisarComprobante.bind(null, cita.id, false)}
+                pregunta="¿Seguro que quieres rechazar este comprobante? El cliente tendrá 30 minutos para enviar otro."
+              >
+                <button className={`${estiloBoton} text-red-400`}>No llegó</button>
+              </FormConfirmar>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Tarjeta de cortes del cliente */}
       {tarjeta && (

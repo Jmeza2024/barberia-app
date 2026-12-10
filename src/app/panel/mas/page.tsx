@@ -1,6 +1,6 @@
 // Página /panel/mas: en el celular, las opciones que no caben en la barra de abajo.
 import Link from "next/link";
-import { BarChart3, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Shield, Users } from "lucide-react";
+import { BarChart3, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Shield, Users, Wallet } from "lucide-react";
 import { esAdmin, obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../../ingresar/acciones";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
@@ -27,6 +27,7 @@ export default async function PaginaMas() {
           { href: "/panel/servicios", nombre: "Servicios", detalle: "Nombres, precios y duración", icono: Scissors },
           { href: "/panel/reportes", nombre: "Reportes", detalle: "Ganancias y comisiones", icono: BarChart3 },
           { href: "/panel/barberos", nombre: "Barberos", detalle: "Nombres, comisión, borrar", icono: Users },
+          { href: "/panel/anticipo", nombre: "Anticipo", detalle: "Cobrar una parte al reservar", icono: Wallet },
         ]
       : []),
     ...((await esAdmin(supabase))

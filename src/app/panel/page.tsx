@@ -15,12 +15,14 @@ import {
   sumarDias,
 } from "@/lib/formato";
 import { colorEstado, nombreEstado, type EstadoCita } from "@/lib/estados";
+import { colorAnticipo, nombreAnticipo, type EstadoAnticipo } from "@/lib/anticipo";
 
 type CitaAgenda = {
   id: string;
   inicio: string;
   fin: string;
   estado: EstadoCita;
+  anticipo_estado: EstadoAnticipo | null;
   gratis: boolean;
   nota: string | null;
   servicios: { nombre: string } | null;
@@ -46,7 +48,7 @@ export default async function PanelAgenda({
   let consulta = supabase
     .from("citas")
     .select(
-      "id, inicio, fin, estado, gratis, nota, servicios(nombre), clientes(nombre, telefono), estilistas(id, nombre)",
+      "id, inicio, fin, estado, gratis, nota, anticipo_estado, servicios(nombre), clientes(nombre, telefono), estilistas(id, nombre)",
     )
     .gte("inicio", `${fecha}T00:00:00-05:00`)
     .lt("inicio", `${sumarDias(fecha, 1)}T00:00:00-05:00`)
@@ -172,6 +174,11 @@ export default async function PanelAgenda({
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${colorEstado[cita.estado]}`}>
                   {nombreEstado[cita.estado]}
                 </span>
+                {cita.anticipo_estado && cita.estado === "confirmada" && (
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${colorAnticipo[cita.anticipo_estado]}`}>
+                    {nombreAnticipo[cita.anticipo_estado]}
+                  </span>
+                )}
                 {cita.gratis && (
                   <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-black">🎁 Gratis</span>
                 )}

@@ -17,6 +17,7 @@ import {
   Receipt,
   Scissors,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -40,6 +41,7 @@ export default function NavPanel({ esDueno }: { esDueno: boolean }) {
           { href: "/panel/servicios", nombre: "Servicios", icono: Scissors },
           { href: "/panel/reportes", nombre: "Reportes", icono: BarChart3 },
           { href: "/panel/barberos", nombre: "Barberos", icono: Users },
+          { href: "/panel/anticipo", nombre: "Anticipo", icono: Wallet },
         ]
       : []),
   ];
