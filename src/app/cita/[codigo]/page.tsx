@@ -6,7 +6,8 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { formatoFechaLarga, formatoHora, formatoPesos } from "@/lib/formato";
 import { cancelarCita } from "./acciones";
 import { nombreEstado, type EstadoCita } from "@/lib/estados";
-import FondoFoto from "@/components/FondoFoto";
+import { buscarBarberia } from "@/lib/barberia";
+import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
 
 export const dynamic = "force-dynamic";
@@ -39,18 +40,20 @@ export default async function PaginaCita({
   if (!cita) {
     return (
       <main className="publico mx-auto max-w-md px-4 py-10">
-        <FondoFoto />
         <h1 className="text-2xl font-bold">No encontramos esta cita</h1>
         <VolverInicio className="mt-4" />
       </main>
     );
   }
 
+  // Para mostrar la foto de fondo de la barbería de la cita.
+  const { barberia } = await buscarBarberia(cita.barberia);
+
   const sePuedeCancelar = cita.estado === "confirmada" && new Date(cita.inicio) > new Date();
 
   return (
     <main className="publico mx-auto max-w-md px-4 py-10">
-      <FondoFoto />
+      {barberia && <FondoBarberia barberia={barberia} />}
       {cita.estado === "confirmada" && (
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black">
           <Check size={30} strokeWidth={3} />

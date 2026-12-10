@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation";
 import { buscarBarberia } from "@/lib/barberia";
 import Reserva from "./Reserva";
-import FondoFoto from "@/components/FondoFoto";
+import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
 
   return (
     <main className="publico mx-auto max-w-md px-4 py-6">
-      <FondoFoto />
+      <FondoBarberia barberia={barberia} />
       <VolverInicio href={`/${barberia.slug}`} />
       <h1 className="mt-3 text-3xl font-bold uppercase">Reservar cita</h1>
       <Reserva

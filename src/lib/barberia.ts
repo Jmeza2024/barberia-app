@@ -36,3 +36,19 @@ export async function buscarBarberia(slug: string) {
     .maybeSingle<Barberia>();
   return { supabase, barberia: data };
 }
+
+// Cómo se ve cada barbería:
+// - Plan estándar: el diseño normal de la app, sin logo ni foto de fondo.
+// - Plan personalizado: su logo y su foto, si ya se subieron en /admin.
+// La barbería principal (Navia) trae su logo y su foto dentro de la app, y se
+// usan mientras no se suba otra cosa.
+export const INTEGRADO = "integrado";
+
+export function aspectoDe(b: Pick<Barberia, "slug" | "plan" | "logo_url" | "fondo_url">) {
+  if (b.plan !== "personalizado") return { logo: null, fondo: null };
+  const principal = b.slug === BARBERIA_PRINCIPAL;
+  return {
+    logo: b.logo_url ?? (principal ? INTEGRADO : null),
+    fondo: b.fondo_url ?? (principal ? INTEGRADO : null),
+  };
+}

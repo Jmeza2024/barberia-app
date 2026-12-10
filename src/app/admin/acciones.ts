@@ -96,3 +96,68 @@ export async function cambiarPlan(id: string, plan: "estandar" | "personalizado"
   await supabase.from("barberias").update({ plan }).eq("id", id);
   revalidatePath("/admin");
 }
+
+// ---------- Logo y foto de fondo (plan personalizado) ----------
+// Se guardan en Supabase Storage, en la carpeta "marcas", una carpeta por
+// barbería: marcas/<id de la barbería>/logo-1733800000.png
+
+const TIPOS: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+const MAXIMO = 4 * 1024 * 1024; // 4 MB
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function volver(texto: string): never {
+  redirect(`/admin?aviso=${encodeURIComponent(texto)}`);
+}
+
+// Borra las imágenes viejas de ese tipo, menos la que se quiere dejar.
+async function borrarViejas(
+  supabase: Awaited<ReturnType<typeof exigirAdmin>>["supabase"],
+  id: string,
+  tipo: "logo" | "fondo",
+  dejar?: string,
+) {
+  const { data } = await supabase.storage.from("marcas").list(id);
+  const viejas = (data ?? [])
+    .filter((f) => f.name.startsWith(`${tipo}-`) && f.name !== dejar)
+    .map((f) => `${id}/${f.name}`);
+  if (viejas.length) await supabase.storage.from("marcas").remove(viejas);
+}
+
+export async function subirImagen(id: string, tipo: "logo" | "fondo", datos: FormData) {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id) || (tipo !== "logo" && tipo !== "fondo")) volver("Barbería no válida");
+
+  const archivo = datos.get("archivo");
+  if (!(archivo instanceof File) || archivo.size === 0) volver("Elige una imagen");
+  const extension = TIPOS[archivo.type];
+  if (!extension) volver("La imagen debe ser PNG, JPG o WEBP");
+  if (archivo.size > MAXIMO) volver("La imagen pesa más de 4 MB. Usa una más liviana.");
+
+  // El nombre lleva la hora para que el celular no muestre la imagen vieja guardada.
+  const nombre = `${tipo}-${Date.now()}.${extension}`;
+  const ruta = `${id}/${nombre}`;
+  const { error } = await supabase.storage
+    .from("marcas")
+    .upload(ruta, archivo, { contentType: archivo.type, cacheControl: "31536000" });
+  if (error) volver(`No se pudo subir la imagen: ${error.message}`);
+
+  const url = supabase.storage.from("marcas").getPublicUrl(ruta).data.publicUrl;
+  const cambio = tipo === "logo" ? { logo_url: url } : { fondo_url: url };
+  const { error: errorGuardar } = await supabase.from("barberias").update(cambio).eq("id", id);
+  if (errorGuardar) volver(`No se pudo guardar: ${errorGuardar.message}`);
+
+  await borrarViejas(supabase, id, tipo, nombre);
+  revalidatePath("/admin");
+  volver(tipo === "logo" ? "Logo subido" : "Foto de fondo subida");
+}
+
+export async function quitarImagen(id: string, tipo: "logo" | "fondo") {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id) || (tipo !== "logo" && tipo !== "fondo")) volver("Barbería no válida");
+
+  const cambio = tipo === "logo" ? { logo_url: null } : { fondo_url: null };
+  await supabase.from("barberias").update(cambio).eq("id", id);
+  await borrarViejas(supabase, id, tipo);
+  revalidatePath("/admin");
+  volver(tipo === "logo" ? "Logo quitado" : "Foto de fondo quitada");
+}

@@ -5,6 +5,7 @@ import { ExternalLink, Plus } from "lucide-react";
 import Aviso from "@/components/Aviso";
 import { exigirAdmin } from "@/lib/sesion";
 import { cambiarActiva, cambiarPlan } from "./acciones";
+import Imagenes from "./Imagenes";
 
 type Fila = {
   id: string;
@@ -24,6 +25,9 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
   const { supabase } = await exigirAdmin();
   const { data } = await supabase.rpc("listar_barberias");
   const barberias = (data ?? []) as Fila[];
+  // El logo y la foto de cada una (el administrador puede leer todas).
+  const { data: marcas } = await supabase.from("barberias").select("id, logo_url, fondo_url");
+  const marcaDe = new Map((marcas ?? []).map((m) => [m.id as string, m as { logo_url: string | null; fondo_url: string | null }]));
   const activas = barberias.filter((b) => b.activa).length;
 
   return (
@@ -83,6 +87,11 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
                 </button>
               </form>
             </div>
+            {b.plan === "personalizado" ? (
+              <Imagenes id={b.id} logo={marcaDe.get(b.id)?.logo_url ?? null} fondo={marcaDe.get(b.id)?.fondo_url ?? null} />
+            ) : (
+              <p className="mt-3 text-xs text-suave">Plan estándar: se ve con el diseño normal, sin logo ni foto.</p>
+            )}
           </li>
         ))}
       </ul>
