@@ -161,3 +161,28 @@ export async function quitarImagen(id: string, tipo: "logo" | "fondo") {
   revalidatePath("/admin");
   volver(tipo === "logo" ? "Logo quitado" : "Foto de fondo quitada");
 }
+
+// ---------- Mensualidad ----------
+
+// Te pagó: la fecha de pago se corre un mes y, si estaba suspendida por no pagar, se activa.
+export async function registrarPago(id: string) {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id)) volver("Barbería no válida");
+  const { data, error } = await supabase.rpc("registrar_pago", { p_barberia: id });
+  if (error) volver(`No se pudo registrar el pago: ${error.message}`);
+  revalidatePath("/admin");
+  volver(`Pago registrado. Queda pagada hasta el ${data}.`);
+}
+
+// Cambia el precio al mes y la fecha hasta la que tiene pagado.
+export async function guardarCobro(id: string, datos: FormData) {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id)) volver("Barbería no válida");
+  const precio = Math.round(Number(String(datos.get("precio") ?? "").replace(/\D/g, "")) || 0);
+  const fecha = String(datos.get("pagado_hasta") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) volver("Elige la fecha hasta la que tiene pagado");
+  const { error } = await supabase.from("barberias").update({ precio_mensual: precio, pagado_hasta: fecha }).eq("id", id);
+  if (error) volver(`No se pudo guardar: ${error.message}`);
+  revalidatePath("/admin");
+  volver("Mensualidad guardada");
+}

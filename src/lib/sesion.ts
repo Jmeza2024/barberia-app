@@ -15,6 +15,9 @@ export type Perfil = {
   // Para mostrar su logo en el panel.
   plan: "estandar" | "personalizado";
   logo_url: string | null;
+  // La mensualidad: hasta qué día tiene pagado ("AAAA-MM-DD") y cuánto paga.
+  pagado_hasta: string | null;
+  precio_mensual: number;
 };
 
 export async function obtenerPerfil() {
@@ -27,11 +30,11 @@ export async function obtenerPerfil() {
 
   const { data: ficha } = await supabase
     .from("estilistas")
-    .select("id, nombre, rol, activo, barberia_id, barberias(slug, activa, plan, logo_url)")
+    .select("id, nombre, rol, activo, barberia_id, barberias(slug, activa, plan, logo_url, pagado_hasta, precio_mensual)")
     .eq("usuario_id", user.id)
     .maybeSingle<
       Pick<Perfil, "id" | "nombre" | "rol" | "activo" | "barberia_id"> & {
-        barberias: Pick<Perfil, "slug" | "plan" | "logo_url"> & { activa: boolean } | null;
+        barberias: Pick<Perfil, "slug" | "plan" | "logo_url" | "pagado_hasta" | "precio_mensual"> & { activa: boolean } | null;
       }
     >();
 
@@ -46,6 +49,8 @@ export async function obtenerPerfil() {
         barberia_activa: ficha.barberias?.activa ?? false,
         plan: ficha.barberias?.plan ?? "estandar",
         logo_url: ficha.barberias?.logo_url ?? null,
+        pagado_hasta: ficha.barberias?.pagado_hasta ?? null,
+        precio_mensual: ficha.barberias?.precio_mensual ?? 0,
       }
     : null;
 
