@@ -17,6 +17,8 @@ const seguridad = [
 const nextConfig: NextConfig = {
   // No anunciar que la app está hecha con Next.js.
   poweredByHeader: false,
+  // El logo y la foto de fondo se suben desde /admin (hasta 4 MB).
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async headers() {
     return [{ source: "/:path*", headers: seguridad }];
   },

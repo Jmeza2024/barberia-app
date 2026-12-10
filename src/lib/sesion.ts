@@ -12,6 +12,9 @@ export type Perfil = {
   slug: string;
   // false si el administrador suspendió la barbería (por ejemplo, por no pagar).
   barberia_activa: boolean;
+  // Para mostrar su logo en el panel.
+  plan: "estandar" | "personalizado";
+  logo_url: string | null;
 };
 
 export async function obtenerPerfil() {
@@ -24,9 +27,13 @@ export async function obtenerPerfil() {
 
   const { data: ficha } = await supabase
     .from("estilistas")
-    .select("id, nombre, rol, activo, barberia_id, barberias(slug, activa)")
+    .select("id, nombre, rol, activo, barberia_id, barberias(slug, activa, plan, logo_url)")
     .eq("usuario_id", user.id)
-    .maybeSingle<Omit<Perfil, "slug" | "barberia_activa"> & { barberias: { slug: string; activa: boolean } | null }>();
+    .maybeSingle<
+      Pick<Perfil, "id" | "nombre" | "rol" | "activo" | "barberia_id"> & {
+        barberias: Pick<Perfil, "slug" | "plan" | "logo_url"> & { activa: boolean } | null;
+      }
+    >();
 
   const perfil: Perfil | null = ficha
     ? {
@@ -37,6 +44,8 @@ export async function obtenerPerfil() {
         barberia_id: ficha.barberia_id,
         slug: ficha.barberias?.slug ?? "",
         barberia_activa: ficha.barberias?.activa ?? false,
+        plan: ficha.barberias?.plan ?? "estandar",
+        logo_url: ficha.barberias?.logo_url ?? null,
       }
     : null;
 

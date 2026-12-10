@@ -5,9 +5,8 @@ import { notFound } from "next/navigation";
 import { buscarBarberia } from "@/lib/barberia";
 import { CalendarPlus, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
 import Adorno from "@/components/Adorno";
-import Logo from "@/components/Logo";
 import { enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
-import FondoFoto from "@/components/FondoFoto";
+import { FondoBarberia, PortadaBarberia } from "@/components/MarcaBarberia";
 
 // Le dice a Next.js que vuelva a pedir los datos en cada visita,
 // para que un cambio de precio se vea de inmediato.
@@ -56,14 +55,12 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
 
   return (
     <main className="publico pb-12">
-      <FondoFoto />
+      <FondoBarberia barberia={barberia} />
       {/* Portada: ocupa casi toda la pantalla, con rayos de luz de fondo */}
       <header className="relative overflow-hidden">
         <div className="rayos absolute inset-0" aria-hidden />
         <div className="relative mx-auto flex min-h-[82svh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
-          {/* El logo hace de título. El nombre queda escrito para Google y lectores de pantalla. */}
-          <h1 className="sr-only">{negocio?.nombre ?? "Navia Barber Studio"}</h1>
-          <Logo className="w-64 drop-shadow-[0_0_40px_rgb(255_255_255/0.25)] sm:w-72" />
+          <PortadaBarberia barberia={barberia} nombre={negocio?.nombre ?? barberia.slug} />
           {negocio && (
             <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-suave">
               <Clock size={14} />
