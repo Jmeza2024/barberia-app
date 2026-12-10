@@ -15,7 +15,14 @@ export default function FormularioBarberia({ sitio }: { sitio: string }) {
   const v = estado.valores;
 
   return (
-    <form key={estado.intento} action={accion} className="space-y-3 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+    <form
+      key={estado.intento}
+      action={accion}
+      onSubmit={(evento) => {
+        if (!confirm("¿Seguro que quieres crear esta barbería y la cuenta del dueño?")) evento.preventDefault();
+      }}
+      className="space-y-3 rounded-xl border border-borde bg-tarjeta p-4 text-sm"
+    >
       {estado.error && <p className="rounded-lg bg-red-950/60 p-3 text-red-200">{estado.error}</p>}
 
       <h2 className="text-base font-semibold">La barbería</h2>

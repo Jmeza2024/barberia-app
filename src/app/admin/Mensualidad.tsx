@@ -3,6 +3,7 @@
 import { formatoPesos } from "@/lib/formato";
 import { DIAS_DE_AVISO, diasParaPagar, fechaBonita } from "@/lib/mensualidad";
 import { guardarCobro, registrarPago } from "./acciones";
+import FormConfirmar from "@/components/FormConfirmar";
 
 export default function Mensualidad({
   id,
@@ -36,13 +37,17 @@ export default function Mensualidad({
           {cobroDesde && <p className="text-xs text-suave">Empezó el {fechaBonita(cobroDesde).toLowerCase()}</p>}
           {pagadoHasta && <p className="text-xs text-suave">Próximo pago: {fechaBonita(pagadoHasta).toLowerCase()}</p>}
         </div>
-        <form action={registrarPago.bind(null, id)}>
+        <FormConfirmar action={registrarPago.bind(null, id)} pregunta="¿Seguro que quieres marcar pagado un mes? La fecha de pago se corre un mes.">
           <button className="rounded-lg border border-emerald-500/70 px-3 py-2 text-emerald-300">Marcar pagado (1 mes)</button>
-        </form>
+        </FormConfirmar>
       </div>
       <details className="mt-2">
         <summary className="cursor-pointer text-xs text-suave underline">Cambiar precio o fechas</summary>
-        <form action={guardarCobro.bind(null, id)} className="mt-2 flex flex-wrap items-end gap-2">
+        <FormConfirmar
+          action={guardarCobro.bind(null, id)}
+          pregunta="¿Seguro que quieres cambiar el precio o las fechas?"
+          className="mt-2 flex flex-wrap items-end gap-2"
+        >
           <label className="text-xs">
             Precio al mes
             <input
@@ -79,7 +84,7 @@ export default function Mensualidad({
           <p className="w-full text-xs text-suave">
             Si cambias solo la fecha en que empezó, el próximo pago queda un mes después.
           </p>
-        </form>
+        </FormConfirmar>
       </details>
     </div>
   );

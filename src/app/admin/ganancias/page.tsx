@@ -6,6 +6,7 @@ import { formatoPesos, hoyEnBogota } from "@/lib/formato";
 import { fechaBonita } from "@/lib/mensualidad";
 import { exigirAdmin } from "@/lib/sesion";
 import { borrarCobro, registrarCobro } from "../acciones";
+import FormConfirmar from "@/components/FormConfirmar";
 
 export const dynamic = "force-dynamic";
 
@@ -117,7 +118,11 @@ export default async function PaginaGanancias({ searchParams }: { searchParams: 
           Para la venta del sistema, el logo y fondo u otra cosa. Las mensualidades se anotan solas cuando tocas
           &quot;Marcar pagado&quot; en Barberías.
         </p>
-        <form action={registrarCobro} className="mt-3 grid gap-3 sm:grid-cols-2">
+        <FormConfirmar
+          action={registrarCobro}
+          pregunta="¿Seguro que quieres guardar este cobro?"
+          className="mt-3 grid gap-3 sm:grid-cols-2"
+        >
           <label className="text-xs">
             Barbería
             <select name="barberia" required className={estiloCampo}>
@@ -151,7 +156,7 @@ export default async function PaginaGanancias({ searchParams }: { searchParams: 
             <input name="nota" maxLength={200} placeholder="Ej. pagó la mitad" className={estiloCampo} />
           </label>
           <button className="boton-plata rounded-xl py-3 font-semibold text-black sm:col-span-2">Guardar cobro</button>
-        </form>
+        </FormConfirmar>
       </div>
 
       <div>
@@ -171,11 +176,14 @@ export default async function PaginaGanancias({ searchParams }: { searchParams: 
               </div>
               <div className="flex items-center gap-3">
                 <p className="font-semibold">{formatoPesos(p.monto)}</p>
-                <form action={borrarCobro.bind(null, p.id)}>
+                <FormConfirmar
+                  action={borrarCobro.bind(null, p.id)}
+                  pregunta={`¿Seguro que quieres borrar este cobro de ${formatoPesos(p.monto)}? No se puede deshacer.`}
+                >
                   <button aria-label="Borrar cobro" className="text-red-400">
                     <Trash2 size={16} />
                   </button>
-                </form>
+                </FormConfirmar>
               </div>
             </li>
           ))}
