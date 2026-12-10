@@ -15,7 +15,16 @@ export async function iniciarSesion(_estadoAnterior: EstadoIngreso, datos: FormD
     password: String(datos.get("contrasena") ?? ""),
   });
 
-  if (error) return { error: "Correo o contraseña incorrectos", correo };
+  if (error) {
+    // Supabase no dice si lo que está mal es el correo o la clave (así nadie
+    // puede averiguar qué correos tienen cuenta), por eso se nombran los dos.
+    const mensaje = /invalid login credentials/i.test(error.message)
+      ? "Tu clave es incorrecta. Revisa también que el correo esté bien escrito."
+      : /email not confirmed/i.test(error.message)
+        ? "Este correo todavía no está confirmado."
+        : "No se pudo entrar. Intenta otra vez en un momento.";
+    return { error: mensaje, correo };
+  }
   redirect("/panel");
 }
 

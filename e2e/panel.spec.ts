@@ -13,7 +13,7 @@ test.describe("Ingreso", () => {
     await page.locator('input[type="email"]').fill(DUENO.correo);
     await page.locator('input[type="password"]').fill("esta-no-es");
     await page.locator("form button").click();
-    await expect(page.getByText("Correo o contraseña incorrectos")).toBeVisible();
+    await expect(page.getByText("Tu clave es incorrecta", { exact: false })).toBeVisible();
   });
 });
 
