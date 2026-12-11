@@ -30,6 +30,14 @@ type CitaAgenda = {
   estilistas: { id: string; nombre: string } | null;
 };
 
+type CitaProxima = {
+  id: string;
+  inicio: string;
+  servicios: { nombre: string } | null;
+  clientes: { nombre: string } | null;
+  estilistas: { nombre: string } | null;
+};
+
 const esFecha = (texto?: string) => !!texto && /^\d{4}-\d{2}-\d{2}$/.test(texto);
 
 export default async function PanelAgenda({
@@ -56,7 +64,17 @@ export default async function PanelAgenda({
   if (barbero) consulta = consulta.eq("estilista_id", barbero);
 
   const manana = sumarDias(hoy, 1);
-  const [{ data: citas }, { data: barberos }, { count: recordatoriosPendientes }] = await Promise.all([
+  // Las próximas citas de los días siguientes, para verlas sin cambiar de día.
+  let proximas = supabase
+    .from("citas")
+    .select("id, inicio, servicios(nombre), clientes(nombre), estilistas(nombre)")
+    .eq("estado", "confirmada")
+    .gte("inicio", `${sumarDias(hoy, 1)}T00:00:00-05:00`)
+    .order("inicio")
+    .limit(8);
+  if (barbero) proximas = proximas.eq("estilista_id", barbero);
+
+  const [{ data: citas }, { data: barberos }, { count: recordatoriosPendientes }, { data: siguientes }] = await Promise.all([
     consulta.returns<CitaAgenda[]>(),
     esDueno
       ? supabase.from("estilistas").select("id, nombre").eq("activo", true).order("nombre")
@@ -69,6 +87,7 @@ export default async function PanelAgenda({
       .eq("recordatorio_enviado", false)
       .gte("inicio", `${manana}T00:00:00-05:00`)
       .lt("inicio", `${sumarDias(manana, 1)}T00:00:00-05:00`),
+    fecha === hoy ? proximas.returns<CitaProxima[]>() : Promise.resolve({ data: null }),
   ]);
 
   const activas = citas?.filter((c) => c.estado !== "cancelada") ?? [];
@@ -194,6 +213,28 @@ export default async function PanelAgenda({
       </ul>
       {!!citas?.length && (
         <p className="mt-4 text-xs text-suave">Toca una cita para atenderla, cambiarla o cancelarla.</p>
+      )}
+
+      {/* Hoy: también las próximas citas de los días siguientes */}
+      {!!siguientes?.length && (
+        <div className="mt-8">
+          <h2 className="text-lg font-semibold">Próximas citas</h2>
+          <ul className="mt-3 divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-tarjeta">
+            {siguientes.map((cita) => (
+              <li key={cita.id}>
+                <Link href={`/panel/cita/${cita.id}`} className="block px-4 py-3 text-sm">
+                  <span className="font-semibold capitalize">
+                    {formatoFechaLarga(cita.inicio)}, {formatoHora(cita.inicio)}
+                  </span>
+                  <span className="block text-suave">
+                    {cita.clientes?.nombre} · {cita.servicios?.nombre}
+                    {esDueno && ` · con ${cita.estilistas?.nombre}`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
