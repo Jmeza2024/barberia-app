@@ -1,5 +1,6 @@
 // Página /panel/ventas/[id]: el detalle de una venta. Aquí se corrige la
 // forma de pago o el precio, se agregan productos o se anula si fue un error.
+import FormConfirmar from "@/components/FormConfirmar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerPerfil } from "@/lib/sesion";
@@ -70,7 +71,7 @@ export default async function PaginaVenta({
               </span>
               {linea.tipo === "servicio" ? (
                 // El precio del servicio se puede corregir aquí mismo.
-                <form action={cambiarPrecio.bind(null, venta.id, linea.id)} className="flex items-center gap-2">
+                <FormConfirmar pregunta="¿Seguro que quieres cambiar el precio?" action={cambiarPrecio.bind(null, venta.id, linea.id)} className="flex items-center gap-2">
                   <input
                     name="precio"
                     type="number"
@@ -82,7 +83,7 @@ export default async function PaginaVenta({
                     className={`${estiloCampo} w-28 text-right`}
                   />
                   <button className={estiloBoton}>Guardar</button>
-                </form>
+                </FormConfirmar>
               ) : (
                 <span>{formatoPesos(linea.cantidad * Number(linea.precio_unitario))}</span>
               )}
@@ -97,7 +98,7 @@ export default async function PaginaVenta({
       </div>
 
       {/* Forma de pago */}
-      <form action={cambiarFormaPago.bind(null, venta.id)} className="mt-4 flex items-center gap-2">
+      <FormConfirmar pregunta="¿Seguro que quieres cambiar la forma de pago?" action={cambiarFormaPago.bind(null, venta.id)} className="mt-4 flex items-center gap-2">
         <label htmlFor="forma_pago" className="text-sm">
           Pagó con
         </label>
@@ -109,11 +110,11 @@ export default async function PaginaVenta({
           ))}
         </select>
         <button className={estiloBoton}>Guardar</button>
-      </form>
+      </FormConfirmar>
 
       {/* Agregar un producto */}
       {PRODUCTOS_ACTIVOS && !!productos?.length && (
-        <form
+        <FormConfirmar pregunta="¿Seguro que quieres agregar este producto?"
           action={agregarProducto.bind(null, venta.id)}
           className="mt-6 space-y-2 rounded-xl border border-borde bg-tarjeta p-4"
         >
@@ -139,12 +140,12 @@ export default async function PaginaVenta({
             />
             <button className={estiloBoton}>Agregar</button>
           </div>
-        </form>
+        </FormConfirmar>
       )}
 
       {/* Anular */}
       {puedeAnular && (
-        <form
+        <FormConfirmar pregunta="¿Seguro que quieres anular esta venta? Esto no se puede deshacer."
           action={anularVenta.bind(null, venta.id, fecha)}
           className="mt-6 space-y-2 rounded-xl border border-red-900/70 p-4"
         >
@@ -156,7 +157,7 @@ export default async function PaginaVenta({
           <button className="rounded-xl border border-red-500/70 px-4 py-3 text-sm font-semibold text-red-400">
             Anular venta
           </button>
-        </form>
+        </FormConfirmar>
       )}
     </section>
   );

@@ -1,6 +1,7 @@
 // Página /panel/horario: el dueño cambia a qué hora abre, descansa y cierra
 // cada día. Cualquiera del equipo puede cerrar un día (el barbero solo los
 // suyos) y avisarles por WhatsApp a los clientes que tenían cita.
+import FormConfirmar from "@/components/FormConfirmar";
 import { headers } from "next/headers";
 import { obtenerPerfil } from "@/lib/sesion";
 import { direccionSitio } from "@/lib/sitio";
@@ -151,7 +152,7 @@ export default async function PaginaHorario({
       )}
 
       {esDueno && (
-        <form action={guardarHorario} className="rounded-xl border border-borde bg-tarjeta p-4">
+        <FormConfirmar pregunta="¿Seguro que quieres guardar el horario?" action={guardarHorario} className="rounded-xl border border-borde bg-tarjeta p-4">
           <h2 className="font-semibold">Horario de la barbería</h2>
           <p className="mt-1 text-sm text-suave">
             Aplica para todos los barberos. Los clientes solo pueden reservar dentro de este horario.
@@ -201,10 +202,10 @@ export default async function PaginaHorario({
             Las citas que ya estaban reservadas no se mueven. Si cambias el horario de un día que ya tiene citas, revísalas en la agenda.
           </p>
           <button className="boton-plata mt-4 w-full rounded-xl py-3 font-semibold text-black">Guardar horario</button>
-        </form>
+        </FormConfirmar>
       )}
 
-      <form action={cerrarDia} className="space-y-3 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+      <FormConfirmar pregunta="¿Seguro que quieres cerrar ese día?" action={cerrarDia} className="space-y-3 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
         <h2 className="text-base font-semibold">Cerrar un día</h2>
         <p className="text-suave">Ese día nadie podrá reservar. Sirve para festivos, permisos o vacaciones.</p>
         <label className="block">
@@ -233,7 +234,7 @@ export default async function PaginaHorario({
           Cancelar las citas que ya hay ese día
         </label>
         <button className="w-full rounded-xl border border-red-500/70 py-3 font-semibold text-red-400">Cerrar el día</button>
-      </form>
+      </FormConfirmar>
 
       <div>
         <h2 className="font-semibold">Días cerrados</h2>
@@ -256,9 +257,9 @@ export default async function PaginaHorario({
                       {lista[0]?.motivo && lista[0].motivo !== "Día cerrado" ? ` · ${lista[0].motivo}` : ""}
                     </span>
                   </span>
-                  <form action={abrirDia.bind(null, fecha, estilista)}>
+                  <FormConfirmar pregunta="¿Seguro que quieres abrir este día otra vez?" action={abrirDia.bind(null, fecha, estilista)}>
                     <button className="rounded-lg border border-borde px-3 py-2">Abrir otra vez</button>
-                  </form>
+                  </FormConfirmar>
                 </li>
               ));
             })}

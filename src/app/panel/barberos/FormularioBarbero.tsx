@@ -21,6 +21,9 @@ export default function FormularioBarbero() {
     <form
       key={estado.intento}
       action={accion}
+      onSubmit={(evento) => {
+        if (!confirm("¿Seguro que quieres agregar este barbero?")) evento.preventDefault();
+      }}
       className="space-y-3 rounded-xl border border-borde bg-tarjeta p-4"
     >
       <h2 className="font-semibold">Agregar barbero</h2>

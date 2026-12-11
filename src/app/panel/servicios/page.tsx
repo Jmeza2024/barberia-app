@@ -1,5 +1,6 @@
 // Página /panel/servicios: solo el dueño. Cambiar nombre, precio y duración
 // de los cortes, crear nuevos, ocultarlos o borrarlos.
+import FormConfirmar from "@/components/FormConfirmar";
 import { Trash2 } from "lucide-react";
 import { exigirDueno } from "@/lib/sesion";
 import { formatoPesos } from "@/lib/formato";
@@ -78,14 +79,14 @@ export default async function PaginaServicios({
                 <span>{s.activo ? "Visible para clientes" : "Oculto"}</span>
                 <span>{formatoPesos(s.precio)}</span>
               </p>
-              <form action={guardarServicio.bind(null, s.id)} className="space-y-2">
+              <FormConfirmar pregunta="¿Seguro que quieres guardar los cambios del servicio?" action={guardarServicio.bind(null, s.id)} className="space-y-2">
                 <Campos servicio={s} />
                 <button className="w-full rounded-lg border border-borde py-2 text-sm">Guardar</button>
-              </form>
+              </FormConfirmar>
               <div className="mt-3 flex items-center justify-between border-t border-borde pt-3 text-sm">
-                <form action={cambiarActivoServicio.bind(null, s.id, !s.activo)}>
+                <FormConfirmar pregunta={s.activo ? "¿Seguro que quieres ocultar este servicio?" : "¿Seguro que quieres mostrar este servicio?"} action={cambiarActivoServicio.bind(null, s.id, !s.activo)}>
                   <button className="underline">{s.activo ? "Ocultar" : "Mostrar"}</button>
-                </form>
+                </FormConfirmar>
                 <BotonConfirmar
                   accion={borrarServicio.bind(null, s.id)}
                   pregunta={`¿Borrar ${s.nombre}? Esto no se puede deshacer.`}
@@ -100,11 +101,11 @@ export default async function PaginaServicios({
         </ul>
       </div>
 
-      <form action={crearServicio} className="h-fit space-y-3 rounded-xl border border-borde bg-tarjeta p-4">
+      <FormConfirmar pregunta="¿Seguro que quieres crear este servicio?" action={crearServicio} className="h-fit space-y-3 rounded-xl border border-borde bg-tarjeta p-4">
         <h2 className="text-lg font-semibold">Nuevo servicio</h2>
         <Campos />
         <button className="boton-plata w-full rounded-xl py-3 font-semibold">Crear servicio</button>
-      </form>
+      </FormConfirmar>
     </section>
   );
 }

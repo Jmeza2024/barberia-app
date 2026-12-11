@@ -306,6 +306,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
           <form
             onSubmit={(evento) => {
               evento.preventDefault();
+              if (!confirm("¿Seguro que quieres reservar esta cita?")) return;
               confirmar();
             }}
             className="mt-3 space-y-3"

@@ -47,7 +47,10 @@ export default function FormularioVenta({ servicios, productos, barberos, miId }
     productos.reduce((suma, p) => suma + (cantidades[p.id] ?? 0) * Number(p.precio_venta), 0);
 
   return (
-    <form action={accion} className="mt-4 space-y-4">
+    <form action={accion}
+      onSubmit={(evento) => {
+        if (!confirm("¿Seguro que quieres registrar esta venta?")) evento.preventDefault();
+      }} className="mt-4 space-y-4">
       {estado.error && (
         <p className="rounded-lg bg-red-950/60 p-3 text-sm text-red-200">{estado.error}</p>
       )}

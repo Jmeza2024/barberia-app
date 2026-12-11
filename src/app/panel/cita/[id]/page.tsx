@@ -254,15 +254,15 @@ export default async function PaginaCitaEquipo({
       {/* Atender: solo citas confirmadas */}
       {confirmada && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <form action={marcarEstado.bind(null, cita.id, "atendida")}>
+          <FormConfirmar pregunta="¿Seguro que quieres marcar esta cita como atendida?" action={marcarEstado.bind(null, cita.id, "atendida")}>
             <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black">
               ✓ Atendida
             </button>
-          </form>
+          </FormConfirmar>
           {yaPaso && (
-            <form action={marcarEstado.bind(null, cita.id, "no_vino")}>
+            <FormConfirmar pregunta="¿Seguro que el cliente no vino?" action={marcarEstado.bind(null, cita.id, "no_vino")}>
               <button className={estiloBoton}>No vino</button>
-            </form>
+            </FormConfirmar>
           )}
         </div>
       )}
@@ -279,9 +279,9 @@ export default async function PaginaCitaEquipo({
 
       {/* Deshacer por si se tocó por error */}
       {cita.estado === "no_vino" && (
-        <form action={marcarEstado.bind(null, cita.id, "confirmada")} className="mt-4">
+        <FormConfirmar pregunta="¿Seguro que quieres deshacer el No vino?" action={marcarEstado.bind(null, cita.id, "confirmada")} className="mt-4">
           <button className={estiloBoton}>Deshacer &quot;No vino&quot;</button>
-        </form>
+        </FormConfirmar>
       )}
 
       {/* Cambiar de hora */}
@@ -335,14 +335,14 @@ export default async function PaginaCitaEquipo({
           ) : (
             <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {(horas as { inicio: string }[]).map((h) => (
-                <form
+                <FormConfirmar pregunta={`¿Seguro que quieres mover la cita a las ${formatoHora(h.inicio)}?`}
                   key={h.inicio}
                   action={cambiarHora.bind(null, cita.id, barberoNuevo, h.inicio, cita.servicios!.duracion_min)}
                 >
                   <button className="w-full rounded-lg border border-borde py-2 text-sm">
                     {formatoHora(h.inicio)}
                   </button>
-                </form>
+                </FormConfirmar>
               ))}
             </div>
           )}
@@ -351,7 +351,7 @@ export default async function PaginaCitaEquipo({
 
       {/* Cancelar */}
       {confirmada && (
-        <form
+        <FormConfirmar pregunta="¿Seguro que quieres cancelar esta cita? Esto no se puede deshacer."
           action={cancelarCita.bind(null, cita.id)}
           className="mt-6 space-y-2 rounded-xl border border-red-900/70 p-4"
         >
@@ -364,7 +364,7 @@ export default async function PaginaCitaEquipo({
           <button className="rounded-xl border border-red-500/70 px-4 py-3 text-sm font-semibold text-red-400">
             Cancelar cita
           </button>
-        </form>
+        </FormConfirmar>
       )}
     </section>
   );
