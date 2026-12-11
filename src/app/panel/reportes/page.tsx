@@ -1,6 +1,7 @@
 // Página /panel/reportes: solo el dueño. Cuánto vendió cada barbero en un
 // día, una semana, un mes o unas fechas a mano; su comisión y lo que queda
 // para el negocio. El dueño puede cambiar el % aquí mismo.
+import FormConfirmar from "@/components/FormConfirmar";
 import Link from "next/link";
 import { exigirDueno } from "@/lib/sesion";
 import { enlaceCompartirWhatsApp, formatoPesos, partesDeFecha } from "@/lib/formato";
@@ -104,7 +105,7 @@ export default async function PaginaReportes({
               {b.cortes} corte(s) · servicios {formatoPesos(b.servicios)}
               {PRODUCTOS_ACTIVOS && ` · productos ${formatoPesos(b.productos)}`}
             </p>
-            <form
+            <FormConfirmar pregunta="¿Seguro que quieres cambiar la comisión?"
               action={cambiarPorcentaje.bind(null, b.id)}
               className="mt-3 flex flex-wrap items-center gap-2 text-sm"
             >
@@ -124,7 +125,7 @@ export default async function PaginaReportes({
               <span className="ml-auto">
                 = <strong>{formatoPesos(b.comision)}</strong>
               </span>
-            </form>
+            </FormConfirmar>
             <p className="mt-2 text-sm">
               Para el negocio: <strong>{formatoPesos(b.negocio)}</strong>
             </p>

@@ -20,6 +20,9 @@ export default function FormularioProducto() {
     <form
       key={estado.intento}
       action={accion}
+      onSubmit={(evento) => {
+        if (!confirm("¿Seguro que quieres crear este producto?")) evento.preventDefault();
+      }}
       className="space-y-3 rounded-xl border border-borde bg-tarjeta p-4"
     >
       <h2 className="font-semibold">Agregar producto</h2>

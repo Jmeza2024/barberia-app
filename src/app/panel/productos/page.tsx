@@ -1,5 +1,6 @@
 // Página /panel/productos: lo que se vende en la barbería (ceras, shampoo...).
 // Todo el equipo ve precios y unidades; solo el dueño los cambia.
+import FormConfirmar from "@/components/FormConfirmar";
 import { obtenerPerfil } from "@/lib/sesion";
 import { formatoPesos } from "@/lib/formato";
 import FormularioProducto from "./FormularioProducto";
@@ -64,15 +65,15 @@ export default async function PaginaProductos() {
                   </p>
                 </div>
                 {esDueno && (
-                  <form action={cambiarActivoProducto.bind(null, p.id, !p.activo)}>
+                  <FormConfirmar pregunta={p.activo ? "¿Seguro que quieres desactivar este producto?" : "¿Seguro que quieres activar este producto?"} action={cambiarActivoProducto.bind(null, p.id, !p.activo)}>
                     <button className="text-sm underline">{p.activo ? "Desactivar" : "Activar"}</button>
-                  </form>
+                  </FormConfirmar>
                 )}
               </div>
 
               {esDueno && (
                 <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                  <form action={cambiarPrecioProducto.bind(null, p.id)} className="flex items-center gap-2">
+                  <FormConfirmar pregunta="¿Seguro que quieres cambiar el precio?" action={cambiarPrecioProducto.bind(null, p.id)} className="flex items-center gap-2">
                     <input
                       name="precio"
                       type="number"
@@ -84,8 +85,8 @@ export default async function PaginaProductos() {
                       className={estiloCampo}
                     />
                     <button className={estiloBoton}>Cambiar precio</button>
-                  </form>
-                  <form action={sumarUnidades.bind(null, p.id)} className="flex items-center gap-2">
+                  </FormConfirmar>
+                  <FormConfirmar pregunta="¿Seguro que quieres sumar estas unidades?" action={sumarUnidades.bind(null, p.id)} className="flex items-center gap-2">
                     <input
                       name="cantidad"
                       type="number"
@@ -95,7 +96,7 @@ export default async function PaginaProductos() {
                       className={`${estiloCampo} w-20`}
                     />
                     <button className={estiloBoton}>Sumar unidades</button>
-                  </form>
+                  </FormConfirmar>
                 </div>
               )}
             </li>

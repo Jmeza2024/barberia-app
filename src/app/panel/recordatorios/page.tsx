@@ -1,6 +1,7 @@
 // Página /panel/recordatorios: las citas de mañana (u otro día) para
 // recordarle a cada cliente por WhatsApp. RLS hace que el barbero solo vea
 // las suyas.
+import FormConfirmar from "@/components/FormConfirmar";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { obtenerPerfil } from "@/lib/sesion";
@@ -83,17 +84,17 @@ export default async function PaginaRecordatorios({
                   </p>
                 </div>
                 {cita.recordatorio_enviado ? (
-                  <form action={marcarPendiente.bind(null, cita.id, fecha)} className="text-right">
+                  <FormConfirmar pregunta="¿Seguro que quieres marcarlo como pendiente?" action={marcarPendiente.bind(null, cita.id, fecha)} className="text-right">
                     <p className="text-sm font-semibold text-emerald-400">✓ Enviado</p>
                     <button className="text-xs underline text-suave">Marcar pendiente</button>
-                  </form>
+                  </FormConfirmar>
                 ) : (
                   enlace && (
-                    <form action={abrirRecordatorio.bind(null, cita.id, enlace)}>
+                    <FormConfirmar pregunta="¿Enviar el recordatorio por WhatsApp?" action={abrirRecordatorio.bind(null, cita.id, enlace)}>
                       <button className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">
                         Enviar
                       </button>
-                    </form>
+                    </FormConfirmar>
                   )
                 )}
               </li>

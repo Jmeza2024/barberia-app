@@ -23,7 +23,10 @@ export default function FormularioCita({ servicios, barberos, fecha, horaSugerid
   const v = estado.valores;
 
   return (
-    <form key={estado.intento} action={accion} className="mt-4 space-y-3">
+    <form key={estado.intento} action={accion}
+      onSubmit={(evento) => {
+        if (!confirm("¿Seguro que quieres agendar esta cita?")) evento.preventDefault();
+      }} className="mt-4 space-y-3">
       {estado.error && (
         <p className="rounded-lg bg-red-950/60 p-3 text-sm text-red-200">{estado.error}</p>
       )}

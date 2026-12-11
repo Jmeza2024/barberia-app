@@ -1,5 +1,6 @@
 // Página /panel/barberos: solo el dueño. Lista de barberos, crear nuevos,
 // cambiar su nombre y comisión, desactivar a quien ya no trabaje o borrarlo.
+import FormConfirmar from "@/components/FormConfirmar";
 import { Trash2 } from "lucide-react";
 import { exigirDueno } from "@/lib/sesion";
 import Aviso from "@/components/Aviso";
@@ -46,7 +47,7 @@ export default async function PaginaBarberos({
               </p>
 
               {/* Nombre y comisión se guardan juntos */}
-              <form action={guardarBarbero.bind(null, b.id)} className="mt-2 space-y-2 text-sm">
+              <FormConfirmar pregunta="¿Seguro que quieres guardar los cambios del barbero?" action={guardarBarbero.bind(null, b.id)} className="mt-2 space-y-2 text-sm">
                 <input
                   name="nombre"
                   aria-label="Nombre"
@@ -70,14 +71,14 @@ export default async function PaginaBarberos({
                   <span>%</span>
                   <button className="ml-auto rounded-lg border border-borde px-3 py-2">Guardar</button>
                 </div>
-              </form>
+              </FormConfirmar>
 
               {/* El dueño no se puede desactivar ni borrar a sí mismo */}
               {b.id !== perfil?.id && (
                 <div className="mt-3 flex items-center justify-between border-t border-borde pt-3 text-sm">
-                  <form action={cambiarActivo.bind(null, b.id, !b.activo)}>
+                  <FormConfirmar pregunta={b.activo ? "¿Seguro que quieres desactivar este barbero?" : "¿Seguro que quieres activar este barbero?"} action={cambiarActivo.bind(null, b.id, !b.activo)}>
                     <button className="underline">{b.activo ? "Desactivar" : "Activar"}</button>
-                  </form>
+                  </FormConfirmar>
                   <BotonConfirmar
                     accion={borrarBarbero.bind(null, b.id)}
                     pregunta={`¿Borrar a ${b.nombre}? Esto no se puede deshacer.`}
