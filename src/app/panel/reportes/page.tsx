@@ -32,7 +32,12 @@ export default async function PaginaReportes({
 
   return (
     <section>
-      <h1 className="text-2xl font-bold">Reportes</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">Reportes</h1>
+        <Link href="/panel/cierre" className="rounded-xl boton-plata px-4 py-2 text-sm font-semibold text-black">
+          Cierre de caja
+        </Link>
+      </div>
 
       {/* Elegir el tipo de periodo */}
       <nav className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-white/10 p-1 text-sm">
@@ -175,8 +180,8 @@ export default async function PaginaReportes({
         </a>
       </div>
       <p className="mt-3 text-xs text-suave">
-        La comisión usa el % que tiene hoy cada barbero. Si lo cambias, también cambia en los reportes de
-        fechas pasadas.
+        Aquí la comisión usa el % que tiene hoy cada barbero. Para pagarles y dejar las cuentas fijas, usa el
+        Cierre de caja.
       </p>
     </section>
   );

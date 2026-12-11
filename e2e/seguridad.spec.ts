@@ -11,7 +11,7 @@ test.describe("Seguridad de la base de datos", () => {
   test.beforeEach(({}, info) => test.skip(info.project.name !== "computador", "Basta con correrla una vez"));
 
   test("un visitante no puede leer citas, clientes ni ventas", async ({ request }) => {
-    for (const tabla of ["citas", "clientes", "ventas", "estilistas", "administradores", "pagos"]) {
+    for (const tabla of ["citas", "clientes", "ventas", "estilistas", "administradores", "pagos", "cierres", "cierre_barberos", "vales", "gastos"]) {
       const r = await request.get(`${URL}/rest/v1/${tabla}?select=*`, { headers: h });
       const filas = r.ok() ? await r.json() : [];
       expect(filas, `la tabla ${tabla} no debe mostrar filas`).toEqual([]);
@@ -42,7 +42,7 @@ test.describe("Seguridad de la base de datos", () => {
   });
 
   test("un visitante no puede anular ventas ni ver reportes", async ({ request }) => {
-    for (const fn of ["anular_venta", "reporte_por_dia", "registrar_venta", "datos_tarjeta", "mi_barberia_id", "crear_barberia", "listar_barberias", "liberar_citas_sin_pago"]) {
+    for (const fn of ["anular_venta", "reporte_por_dia", "registrar_venta", "datos_tarjeta", "mi_barberia_id", "crear_barberia", "listar_barberias", "liberar_citas_sin_pago", "cerrar_ventas", "marcar_pagado", "pendiente_por_barbero"]) {
       const r = await request.post(`${URL}/rest/v1/rpc/${fn}`, { headers: h, data: {} });
       expect(r.ok(), `${fn} debe estar cerrado para visitantes`).toBe(false);
     }

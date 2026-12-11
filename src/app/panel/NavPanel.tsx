@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Bell,
+  Calculator,
   CalendarDays,
   Clock,
   Ellipsis,
@@ -40,6 +41,7 @@ export default function NavPanel({ esDueno }: { esDueno: boolean }) {
       ? [
           { href: "/panel/servicios", nombre: "Servicios", icono: Scissors },
           { href: "/panel/reportes", nombre: "Reportes", icono: BarChart3 },
+          { href: "/panel/cierre", nombre: "Cierre", icono: Calculator },
           { href: "/panel/barberos", nombre: "Barberos", icono: Users },
           { href: "/panel/anticipo", nombre: "Anticipo", icono: Wallet },
         ]
