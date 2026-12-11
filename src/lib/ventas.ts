@@ -24,6 +24,7 @@ export type Venta = {
   forma_pago: FormaPago;
   total: number;
   cita_id: string | null;
+  cierre_id: string | null;
   estilistas: { id: string; nombre: string } | null;
   clientes: { nombre: string } | null;
   detalle_venta: LineaVenta[];
@@ -31,7 +32,7 @@ export type Venta = {
 
 // Lo que se le pide a Supabase para traer una venta con sus líneas.
 export const columnasVenta =
-  "id, fecha_hora, forma_pago, total, cita_id, estilistas(id, nombre), clientes(nombre), detalle_venta(id, tipo, cantidad, precio_unitario, servicios(nombre), productos(nombre))";
+  "id, fecha_hora, forma_pago, total, cita_id, cierre_id, estilistas(id, nombre), clientes(nombre), detalle_venta(id, tipo, cantidad, precio_unitario, servicios(nombre), productos(nombre))";
 
 export type Resumen = {
   cortes: number; // cuántos servicios se hicieron

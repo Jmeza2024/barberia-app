@@ -38,7 +38,9 @@ export default async function PaginaVenta({
 
   const fecha = fechaEnBogota(venta.fecha_hora);
   // Lo mismo que revisa anular_venta en la base de datos, para mostrar o no el botón.
-  const puedeAnular = perfil?.rol === "dueno" || fecha === hoyEnBogota();
+  // Si ya entró en un cierre de caja, la venta queda fija.
+  const cerrada = !!venta.cierre_id;
+  const puedeAnular = !cerrada && (perfil?.rol === "dueno" || fecha === hoyEnBogota());
 
   return (
     <section className="max-w-xl">
@@ -69,7 +71,7 @@ export default async function PaginaVenta({
                 {linea.cantidad > 1 && `${linea.cantidad} × `}
                 {linea.servicios?.nombre ?? linea.productos?.nombre}
               </span>
-              {linea.tipo === "servicio" ? (
+              {linea.tipo === "servicio" && !cerrada ? (
                 // El precio del servicio se puede corregir aquí mismo.
                 <FormConfirmar pregunta="¿Seguro que quieres cambiar el precio?" action={cambiarPrecio.bind(null, venta.id, linea.id)} className="flex items-center gap-2">
                   <input
@@ -97,7 +99,14 @@ export default async function PaginaVenta({
         </div>
       </div>
 
+      {cerrada && (
+        <p className="mt-4 rounded-xl border border-borde p-4 text-sm text-suave">
+          Esta venta ya está en un cierre de caja, por eso no se puede cambiar ni anular.
+        </p>
+      )}
+
       {/* Forma de pago */}
+      {!cerrada && (
       <FormConfirmar pregunta="¿Seguro que quieres cambiar la forma de pago?" action={cambiarFormaPago.bind(null, venta.id)} className="mt-4 flex items-center gap-2">
         <label htmlFor="forma_pago" className="text-sm">
           Pagó con
@@ -111,9 +120,10 @@ export default async function PaginaVenta({
         </select>
         <button className={estiloBoton}>Guardar</button>
       </FormConfirmar>
+      )}
 
       {/* Agregar un producto */}
-      {PRODUCTOS_ACTIVOS && !!productos?.length && (
+      {!cerrada && PRODUCTOS_ACTIVOS && !!productos?.length && (
         <FormConfirmar pregunta="¿Seguro que quieres agregar este producto?"
           action={agregarProducto.bind(null, venta.id)}
           className="mt-6 space-y-2 rounded-xl border border-borde bg-tarjeta p-4"

@@ -8,7 +8,11 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 
 export async function cambiarFormaPago(id: string, datos: FormData) {
   const supabase = await crearClienteServidor();
-  await supabase.from("ventas").update({ forma_pago: String(datos.get("forma_pago")) }).eq("id", id);
+  const { error } = await supabase
+    .from("ventas")
+    .update({ forma_pago: String(datos.get("forma_pago")) })
+    .eq("id", id);
+  if (error) redirect(`/panel/ventas/${id}?error=${encodeURIComponent(error.message)}`);
   revalidatePath(`/panel/ventas/${id}`);
 }
 
@@ -18,7 +22,8 @@ export async function cambiarPrecio(ventaId: string, lineaId: string, datos: For
   const supabase = await crearClienteServidor();
   const precio = Number(datos.get("precio"));
   if (precio >= 0) {
-    await supabase.from("detalle_venta").update({ precio_unitario: precio }).eq("id", lineaId);
+    const { error } = await supabase.from("detalle_venta").update({ precio_unitario: precio }).eq("id", lineaId);
+    if (error) redirect(`/panel/ventas/${ventaId}?error=${encodeURIComponent(error.message)}`);
   }
   revalidatePath(`/panel/ventas/${ventaId}`);
 }
