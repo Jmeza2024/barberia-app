@@ -52,3 +52,12 @@ export async function cambiarHora(id: string, estilistaId: string, inicio: strin
   if (error) redirect(`/panel/cita/${id}?error=ocupada`);
   redirect(`/panel/cita/${id}?aviso=cambiada`);
 }
+
+// El barbero aprueba o rechaza la foto del comprobante del anticipo.
+// Si la rechaza, el cliente tiene otros 30 minutos para subir otra.
+export async function revisarComprobante(id: string, aprobado: boolean) {
+  const supabase = await crearClienteServidor();
+  await supabase.rpc("revisar_comprobante", { p_cita: id, p_aprobado: aprobado });
+  revalidatePath(`/panel/cita/${id}`);
+  revalidatePath("/panel");
+}

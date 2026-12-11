@@ -15,6 +15,8 @@ import {
   partesDeFecha,
   sumarDias,
 } from "@/lib/formato";
+import IconoServicio from "@/components/IconoServicio";
+import { MINUTOS_PARA_PAGAR } from "@/lib/anticipo";
 
 type Servicio = {
   id: string;
@@ -33,12 +35,16 @@ type Props = {
   estilistas: Estilista[];
   relacion: Relacion[];
   diasParaReservar: number;
+  // Lo que cobra la barbería de anticipo, o null si no lo pide.
+  anticipo: number | null;
+  // Plan estándar: los servicios con su dibujo dorado.
+  dorado: boolean;
 };
 
 // "cualquiera" = todavía no ha elegido barbero (en el paso 2 siempre elige uno).
 const CUALQUIERA = "cualquiera";
 
-export default function Reserva({ servicios, estilistas, relacion, diasParaReservar }: Props) {
+export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, dorado }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => crearClienteNavegador(), []);
 
@@ -54,6 +60,8 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [nota, setNota] = useState("");
+  // Si la barbería pide anticipo: pagar solo el anticipo o el corte completo.
+  const [pagoCompleto, setPagoCompleto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -102,6 +110,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
       p_telefono: telefono,
       p_estilista: estilistaId === CUALQUIERA ? null : estilistaId,
       p_nota: nota,
+      p_pago_completo: pagoCompleto,
     });
 
     if (error) {
@@ -154,9 +163,13 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
                   }}
                   className="flex w-full items-center gap-3 rounded-xl border border-borde bg-tarjeta p-4 text-left"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-boton">
-                    <Scissors size={18} />
-                  </span>
+                  {dorado ? (
+                    <IconoServicio nombre={s.nombre} categoria={s.categoria} />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-boton">
+                      <Scissors size={18} />
+                    </span>
+                  )}
                   <span className="flex-1">
                     <span className="block font-medium">{s.nombre}</span>
                     <span className="text-sm text-suave">{s.duracion_min} min</span>
@@ -322,6 +335,35 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
               rows={2}
               className="w-full rounded-lg border border-borde bg-transparent p-3"
             />
+            {/* Anticipo: el cliente elige cuánto paga ahora. Después de reservar
+                le sale a qué cuenta pagar y dónde subir el comprobante. */}
+            {anticipo !== null && servicio.precio > 0 && (
+              <fieldset className="space-y-2 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+                <legend className="px-1 font-semibold">Para separar la cita</legend>
+                {[
+                  // Si el anticipo cuesta lo mismo que el corte, solo sale una opción.
+                  ...(anticipo < servicio.precio
+                    ? [{ completo: false, texto: `Pagar el anticipo: ${formatoPesos(anticipo)}` }]
+                    : []),
+                  { completo: true, texto: `Pagar todo el corte: ${formatoPesos(servicio.precio)}` },
+                ].map((opcion) => (
+                  <label key={String(opcion.completo)} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="pago"
+                      checked={anticipo >= servicio.precio || pagoCompleto === opcion.completo}
+                      onChange={() => setPagoCompleto(opcion.completo)}
+                    />
+                    {opcion.texto}
+                  </label>
+                ))}
+                <p className="text-xs text-suave">
+                  Después de reservar tienes {MINUTOS_PARA_PAGAR} minutos para pagar y subir la foto del
+                  comprobante. Lo que pagues se descuenta del precio. Si no llegas o cancelas con menos de 2
+                  horas, el pago no se devuelve.
+                </p>
+              </fieldset>
+            )}
             <button
               type="submit"
               disabled={enviando}

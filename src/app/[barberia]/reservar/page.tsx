@@ -1,7 +1,7 @@
 // Página /[barberia]/reservar. El servidor trae los servicios y los barberos, y se los
 // pasa al componente <Reserva>, que corre en el celular y maneja los pasos.
 import { notFound } from "next/navigation";
-import { buscarBarberia, claseAspecto } from "@/lib/barberia";
+import { aspectoDe, buscarBarberia, claseAspecto } from "@/lib/barberia";
 import Reserva from "./Reserva";
 import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
@@ -26,7 +26,7 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
       .eq("barberia_id", barberia.id)
       .order("nombre"),
     supabase.from("estilista_servicios").select("estilista_id, servicio_id").eq("barberia_id", barberia.id),
-    supabase.from("negocio").select("dias_para_reservar").eq("barberia_id", barberia.id).single(),
+    supabase.from("negocio").select("dias_para_reservar, anticipo_activo, anticipo_valor, anticipo_cuenta").eq("barberia_id", barberia.id).single(),
   ]);
 
   return (
@@ -39,6 +39,8 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
         estilistas={estilistas.data ?? []}
         relacion={relacion.data ?? []}
         diasParaReservar={negocio.data?.dias_para_reservar ?? 14}
+        anticipo={negocio.data?.anticipo_activo ? negocio.data.anticipo_valor : null}
+        dorado={aspectoDe(barberia).dorado}
       />
     </main>
   );

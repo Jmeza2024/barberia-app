@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { aspectoDe, buscarBarberia, claseAspecto } from "@/lib/barberia";
-import { CalendarPlus, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
+import { CalendarPlus, CalendarX, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
 import Adorno from "@/components/Adorno";
 import IconoServicio from "@/components/IconoServicio";
 import { enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
@@ -28,7 +28,7 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
   const { supabase, barberia } = await buscarBarberia((await params).barberia);
   if (!barberia) notFound();
 
-  const [{ data: negocio }, { data: servicios, error }, { data: productos }] = await Promise.all([
+  const [{ data: negocio }, { data: servicios, error }, { data: productos }, { data: equipo }] = await Promise.all([
     supabase
       .from("negocio")
       .select("nombre, direccion, telefono_whatsapp, hora_apertura, hora_cierre, cortes_para_premio")
@@ -45,6 +45,8 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
     PRODUCTOS_ACTIVOS
       ? supabase.rpc("productos_a_la_venta", { p_barberia: barberia.id })
       : Promise.resolve({ data: [] }),
+    // El equipo: nombre y foto de cada barbero.
+    supabase.from("estilistas_publicos").select("id, nombre, foto_url").eq("barberia_id", barberia.id).order("nombre"),
   ]);
 
   // Agrupa los servicios por categoría: { Cortes: [...], Barba: [...] }
@@ -65,7 +67,8 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
       <FondoBarberia barberia={barberia} />
       {/* Portada: ocupa casi toda la pantalla, con rayos de luz de fondo */}
       <header className="relative overflow-hidden">
-        <div className="rayos absolute inset-0" aria-hidden />
+        {/* Los rayos de luz solo sin foto de fondo: encima de la foto se ven como rayas. */}
+        {!dorado && <div className="rayos absolute inset-0" aria-hidden />}
         <div className="relative mx-auto flex min-h-[82svh] max-w-md flex-col items-center justify-center px-4 py-16 text-center">
           <PortadaBarberia barberia={barberia} nombre={negocio?.nombre ?? barberia.slug} />
           {negocio && (
@@ -106,7 +109,12 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
 
           <Link href={`/${barberia.slug}/tarjeta`} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm backdrop-blur">
             <Gift size={18} />
-            Mi tarjeta: {negocio?.cortes_para_premio ?? 10} cortes y el siguiente gratis
+            Mi tarjeta de cortes
+          </Link>
+
+          <Link href={`/${barberia.slug}/cancelar`} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm backdrop-blur">
+            <CalendarX size={18} />
+            ¿Quieres cancelar una cita?
           </Link>
 
           <ChevronDown size={22} className="mt-10 animate-bounce text-suave" aria-hidden />
@@ -129,10 +137,13 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
           </h2>
           {[...porCategoria.entries()].map(([categoria, lista]) => (
             <div key={categoria} className="mt-8">
-              <p className="text-center text-[11px] font-semibold tracking-[0.35em] text-suave uppercase">
-                {categoria}
-              </p>
-              <ul className="mt-4 space-y-4">
+              {/* En el plan estándar cada servicio ya tiene su dibujo, así que no hace falta el título. */}
+              {!dorado && (
+                <p className="mb-4 text-center text-[11px] font-semibold tracking-[0.35em] text-suave uppercase">
+                  {categoria}
+                </p>
+              )}
+              <ul className="space-y-4">
                 {lista.map((servicio) => (
                   <li key={servicio.id} className="flex items-center gap-3">
                     {dorado && <IconoServicio nombre={servicio.nombre} categoria={categoria} />}
@@ -177,14 +188,33 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
           </section>
         ) : null}
 
-        {negocio?.direccion && (
-          <footer className="mt-10 text-center text-sm text-suave">
+        {/* El equipo: la foto (o la inicial) y el nombre de cada barbero */}
+        {!!equipo?.length && (
+          <section className="mt-6 rounded-2xl border border-borde bg-tarjeta px-5 py-8">
             <Adorno />
-            <p className="mt-3 flex items-center justify-center gap-1.5">
-              <MapPin size={14} />
-              {negocio.direccion}
-            </p>
-          </footer>
+            <h2 className="texto-plata mt-3 text-center text-3xl font-bold tracking-[0.12em] uppercase">
+              Nuestro equipo
+            </h2>
+            <ul className="mt-8 flex flex-wrap justify-center gap-y-5">
+              {equipo.map((barbero) => (
+                <li key={barbero.id} className="flex w-1/2 flex-col items-center gap-2 text-center">
+                  {barbero.foto_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- las fotos vienen de Supabase
+                    <img
+                      src={barbero.foto_url}
+                      alt=""
+                      className="h-24 w-24 rounded-full border-2 border-borde object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-borde bg-boton font-titulo text-3xl">
+                      {barbero.nombre.charAt(0)}
+                    </span>
+                  )}
+                  <span className="font-medium">{barbero.nombre}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </main>

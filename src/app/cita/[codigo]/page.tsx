@@ -1,6 +1,7 @@
 // Página /cita/[codigo]. Los corchetes significan que esa parte de la
 // dirección cambia: /cita/abc123 muestra la cita con código "abc123".
-import { CalendarDays, Check, Gift, Scissors, User } from "lucide-react";
+import { CalendarDays, Check, Gift, MessageCircle, Scissors, User, Wallet } from "lucide-react";
+import { headers } from "next/headers";
 import TarjetaSellos from "@/components/TarjetaSellos";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { formatoFechaLarga, formatoHora, formatoPesos } from "@/lib/formato";
@@ -9,6 +10,10 @@ import { nombreEstado, type EstadoCita } from "@/lib/estados";
 import { buscarBarberia, claseAspecto } from "@/lib/barberia";
 import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
+import FormConfirmar from "@/components/FormConfirmar";
+import SubirComprobante from "./SubirComprobante";
+import { type EstadoAnticipo } from "@/lib/anticipo";
+import { direccionSitio } from "@/lib/sitio";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +30,10 @@ type Cita = {
   meta: number;
   gratis_disponibles: number;
   barberia: string;
+  anticipo: number | null;
+  anticipo_estado: EstadoAnticipo | null;
+  anticipo_vence: string | null;
+  anticipo_cuenta: string | null;
 };
 
 export default async function PaginaCita({
@@ -50,6 +59,18 @@ export default async function PaginaCita({
   const { barberia } = await buscarBarberia(cita.barberia);
 
   const sePuedeCancelar = cita.estado === "confirmada" && new Date(cita.inicio) > new Date();
+  const confirmada = cita.estado === "confirmada";
+  // Pago: falta subir la foto (pendiente o rechazada), ya la subió o ya se aprobó.
+  const faltaComprobante =
+    confirmada && (cita.anticipo_estado === "pendiente" || cita.anticipo_estado === "rechazado");
+  // Si ya pagó y cancela con menos de 2 horas, pierde el pago.
+  const pierdePago =
+    cita.anticipo_estado === "aprobado" &&
+    new Date(cita.inicio).getTime() - Date.now() < 2 * 60 * 60 * 1000;
+
+  // Enlace para que el cliente se mande la cita a su propio WhatsApp.
+  const enlaceCita = `${direccionSitio(await headers())}/cita/${codigo}`;
+  const textoWhatsApp = `Mi cita: ${cita.servicio} con ${cita.estilista}, ${formatoFechaLarga(cita.inicio)} a las ${formatoHora(cita.inicio)}. Ver o cancelar: ${enlaceCita}`;
 
   return (
     <main className={`${claseAspecto(barberia)} mx-auto max-w-md px-4 py-10`}>
@@ -92,6 +113,59 @@ export default async function PaginaCita({
         </p>
       </div>
 
+      {/* Anticipo */}
+      {confirmada && cita.anticipo && cita.anticipo_estado && (
+        <section className="mt-4 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+          <p className="flex items-center gap-2 font-semibold">
+            <Wallet size={18} className="text-suave" />
+            {cita.anticipo_estado === "aprobado"
+              ? `Pago recibido: ${formatoPesos(cita.anticipo)}`
+              : cita.anticipo_estado === "por_revisar"
+                ? "Recibimos tu comprobante"
+                : `Para separar la cita paga ${formatoPesos(cita.anticipo)}`}
+          </p>
+          {cita.anticipo_estado === "aprobado" && (
+            <p className="mt-1 text-suave">
+              {cita.anticipo >= cita.precio
+                ? "Ya pagaste todo el corte."
+                : `En la barbería pagas el resto: ${formatoPesos(cita.precio - cita.anticipo)}.`}
+            </p>
+          )}
+          {cita.anticipo_estado === "por_revisar" && (
+            <p className="mt-1 text-suave">La barbería lo está revisando. Tu hora queda separada mientras tanto.</p>
+          )}
+          {faltaComprobante && (
+            <>
+              {cita.anticipo_estado === "rechazado" && (
+                <p className="mt-2 rounded-lg bg-red-950/60 p-3 text-red-200">
+                  La barbería no pudo confirmar tu pago. Revisa el comprobante y envíalo otra vez.
+                </p>
+              )}
+              {cita.anticipo_cuenta && (
+                <p className="mt-2">
+                  Paga a: <strong>{cita.anticipo_cuenta}</strong>
+                </p>
+              )}
+              <p className="mt-1 text-suave">
+                Tienes hasta las {formatoHora(cita.anticipo_vence!)} para subir la foto del comprobante; si no, la
+                cita se cancela sola y la hora queda libre.
+              </p>
+              <SubirComprobante codigo={codigo} />
+            </>
+          )}
+        </section>
+      )}
+
+      {confirmada && (
+        <a
+          href={`https://wa.me/?text=${encodeURIComponent(textoWhatsApp)}`}
+          className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-borde bg-tarjeta py-3 text-sm"
+        >
+          <MessageCircle size={18} />
+          Enviarme el enlace por WhatsApp
+        </a>
+      )}
+
       {cita.gratis && cita.estado === "confirmada" && (
         <p className="boton-plata mt-4 flex items-center justify-center gap-2 rounded-xl py-3 font-semibold">
           <Gift size={18} />
@@ -107,11 +181,19 @@ export default async function PaginaCita({
 
       {sePuedeCancelar && (
         // .bind() le pasa el código a la acción cuando se presiona el botón.
-        <form action={cancelarCita.bind(null, codigo)} className="mt-6">
+        <FormConfirmar
+          action={cancelarCita.bind(null, codigo)}
+          pregunta={
+            pierdePago
+              ? "¿Seguro que quieres cancelar? Faltan menos de 2 horas, así que el pago no se devuelve."
+              : "¿Seguro que quieres cancelar tu cita?"
+          }
+          className="mt-6"
+        >
           <button className="w-full rounded-xl border border-red-500/70 py-3 font-semibold text-red-400">
             Cancelar cita
           </button>
-        </form>
+        </FormConfirmar>
       )}
 
       <VolverInicio href={`/${cita.barberia}`} className="mt-6" />
