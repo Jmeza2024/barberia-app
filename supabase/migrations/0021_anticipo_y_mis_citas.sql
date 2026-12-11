@@ -13,8 +13,8 @@
 --    rechaza, el cliente tiene otros 30 minutos para subir otra.
 -- Las citas que crea el equipo desde el panel no piden anticipo.
 --
--- Además, en "Mi tarjeta" el cliente escribe su celular y ve sus próximas
--- citas, para poder abrirlas o cancelarlas aunque haya perdido el enlace.
+-- Además, en "¿Quieres cancelar una cita?" el cliente escribe su celular y
+-- ve sus próximas citas, para cancelarlas aunque haya perdido el enlace.
 -- =====================================================================
 
 begin;
