@@ -18,6 +18,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         </div>
         <nav className="flex items-center gap-4 text-sm">
           <Link href="/admin" className="text-suave hover:text-texto">Barberías</Link>
+          <Link href="/admin/barrios" className="text-suave hover:text-texto">Barrios</Link>
           <Link href="/admin/ganancias" className="text-suave hover:text-texto">Ganancias</Link>
           {perfil && <Link href="/panel" className="text-suave hover:text-texto">Mi panel</Link>}
           <form action={cerrarSesion}>

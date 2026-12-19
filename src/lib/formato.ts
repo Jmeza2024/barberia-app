@@ -92,3 +92,18 @@ export function fechaEnBogota(fecha: string | Date) {
 export function enlaceCompartirWhatsApp(texto: string) {
   return `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
+
+// "Cómo llegar": abre Google Maps con la ruta. Con el punto exacto si la
+// barbería lo tiene; si no, con la dirección escrita.
+export function enlaceComoLlegar(lugar: { latitud?: number | null; longitud?: number | null; direccion?: string | null }) {
+  if (lugar.latitud != null && lugar.longitud != null) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${lugar.latitud},${lugar.longitud}`;
+  }
+  if (lugar.direccion) return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lugar.direccion)}`;
+  return null;
+}
+
+// Enlace para llamar desde el celular.
+export function enlaceLlamar(telefono: string) {
+  return `tel:+${numeroInternacional(telefono)}`;
+}

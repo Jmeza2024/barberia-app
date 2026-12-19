@@ -1,12 +1,14 @@
 // Página de inicio de cada barbería (/navia, /el-corte...). Es un "componente de servidor": se ejecuta en el
 // servidor, pide los datos a Supabase y envía el HTML ya listo al celular.
 import Link from "next/link";
+import Estrellas from "@/components/Estrellas";
 import { notFound } from "next/navigation";
 import { aspectoDe, buscarBarberia, claseAspecto } from "@/lib/barberia";
-import { CalendarPlus, CalendarX, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
+import { CalendarPlus, CalendarX, ChevronDown, Clock, Gift, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import Mapa from "@/components/Mapa";
 import Adorno from "@/components/Adorno";
 import IconoServicio from "@/components/IconoServicio";
-import { enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
+import { enlaceComoLlegar, enlaceLlamar, enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
 import { FondoBarberia, PortadaBarberia } from "@/components/MarcaBarberia";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
@@ -28,7 +30,14 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
   const { supabase, barberia } = await buscarBarberia((await params).barberia);
   if (!barberia) notFound();
 
-  const [{ data: negocio }, { data: servicios, error }, { data: productos }, { data: equipo }] = await Promise.all([
+  const [
+    { data: negocio },
+    { data: servicios, error },
+    { data: productos },
+    { data: equipo },
+    { data: resumen },
+    { data: resenas },
+  ] = await Promise.all([
     supabase
       .from("negocio")
       .select("nombre, direccion, telefono_whatsapp, hora_apertura, hora_cierre, cortes_para_premio")
@@ -47,7 +56,17 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
       : Promise.resolve({ data: [] }),
     // El equipo: nombre y foto de cada barbero.
     supabase.from("estilistas_publicos").select("id, nombre, foto_url").eq("barberia_id", barberia.id).order("nombre"),
+    // Calificaciones: el promedio de la barbería y de cada barbero, y las últimas reseñas.
+    supabase.rpc("resumen_calificaciones", { p_barberia: barberia.id }),
+    supabase.rpc("ultimas_resenas", { p_barberia: barberia.id, p_cuantas: 5 }),
   ]);
+
+  type Promedio = { estilista_id: string | null; promedio: number; cantidad: number };
+  const promedios = ((resumen as Promedio[] | null) ?? []).filter((r) => Number(r.cantidad) > 0);
+  const total = promedios.find((r) => r.estilista_id === null);
+  const promedioDe = (id: string) => promedios.find((r) => r.estilista_id === id);
+  type Resena = { estrellas: number; comentario: string; cliente: string; barbero: string; creado_en: string };
+  const ultimas = (resenas as Resena[] | null) ?? [];
 
   // Agrupa los servicios por categoría: { Cortes: [...], Barba: [...] }
   const porCategoria = new Map<string, Servicio[]>();
@@ -58,6 +77,11 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
 
   // Plan estándar: cada servicio lleva su dibujo en un recuadro dorado.
   const { dorado } = aspectoDe(barberia);
+
+  // Cómo llegar: con el punto del mapa si lo tiene; si no, con la dirección.
+  const llegar = enlaceComoLlegar({ ...barberia, direccion: negocio?.direccion });
+  const contactos = [negocio?.telefono_whatsapp, negocio?.telefono_whatsapp, llegar].filter(Boolean);
+  const tienePunto = barberia.latitud != null && barberia.longitud != null;
 
   const estiloAccion =
     "flex items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm backdrop-blur";
@@ -77,6 +101,13 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
               Abierto de {formatoHoraSola(negocio.hora_apertura)} a {formatoHoraSola(negocio.hora_cierre)}
             </p>
           )}
+          {total && (
+            <p className="mt-2 flex items-center justify-center gap-2 text-sm">
+              <Estrellas valor={Number(total.promedio)} />
+              <span className="font-semibold">{Number(total.promedio).toFixed(1)}</span>
+              <span className="text-suave">({total.cantidad} calificaciones)</span>
+            </p>
+          )}
 
           <Link
             href={`/${barberia.slug}/reservar`}
@@ -87,19 +118,22 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
           </Link>
 
           {/* Contacto: solo aparecen los botones con datos */}
-          {negocio && (negocio.telefono_whatsapp || negocio.direccion) && (
-            <div className="mt-3 grid w-full grid-cols-2 gap-2">
-              {negocio.telefono_whatsapp && (
+          {contactos.length > 0 && (
+            <div className={`mt-3 grid w-full gap-2 ${contactos.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+              {negocio?.telefono_whatsapp && (
                 <a href={enlaceWhatsApp(negocio.telefono_whatsapp)} className={estiloAccion}>
                   <MessageCircle size={18} />
                   WhatsApp
                 </a>
               )}
-              {negocio.direccion && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(negocio.direccion)}`}
-                  className={estiloAccion}
-                >
+              {negocio?.telefono_whatsapp && (
+                <a href={enlaceLlamar(negocio.telefono_whatsapp)} className={estiloAccion}>
+                  <Phone size={18} />
+                  Llamar
+                </a>
+              )}
+              {llegar && (
+                <a href={llegar} target="_blank" rel="noopener" className={estiloAccion}>
                   <MapPin size={18} />
                   Cómo llegar
                 </a>
@@ -211,9 +245,81 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
                     </span>
                   )}
                   <span className="font-medium">{barbero.nombre}</span>
+                  {promedioDe(barbero.id) && (
+                    <span className="flex items-center gap-1 text-xs text-suave">
+                      <Estrellas valor={Number(promedioDe(barbero.id)!.promedio)} tamano={12} />
+                      {Number(promedioDe(barbero.id)!.promedio).toFixed(1)}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {ultimas.length > 0 && (
+          <section className="mt-6 rounded-2xl border border-borde bg-tarjeta px-5 py-8">
+            <h2 className="texto-plata text-center text-2xl font-bold tracking-[0.12em] uppercase">
+              Lo que dicen nuestros clientes
+            </h2>
+            <ul className="mt-6 space-y-4">
+              {ultimas.map((r, i) => (
+                <li key={i} className="border-b border-borde pb-4 last:border-0 last:pb-0">
+                  <Estrellas valor={r.estrellas} tamano={14} />
+                  <p className="mt-1 text-sm">&quot;{r.comentario}&quot;</p>
+                  <p className="mt-1 text-xs text-suave">
+                    {r.cliente}, con {r.barbero}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Dónde estamos: el mapa, la dirección, el número y cómo llegar */}
+        {(tienePunto || negocio?.direccion) && (
+          <section className="mt-6 rounded-2xl border border-borde bg-tarjeta px-5 py-8">
+            <h2 className="texto-plata text-center text-2xl font-bold tracking-[0.12em] uppercase">Dónde estamos</h2>
+            {tienePunto && (
+              <div className="mt-6">
+                <Mapa
+                  puntos={[
+                    {
+                      lat: barberia.latitud!,
+                      lng: barberia.longitud!,
+                      titulo: negocio?.nombre ?? barberia.slug,
+                      detalle: negocio?.direccion ?? undefined,
+                    },
+                  ]}
+                  alto={220}
+                />
+              </div>
+            )}
+            {negocio?.direccion && (
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-sm">
+                <MapPin size={15} />
+                {negocio.direccion}
+              </p>
+            )}
+            {negocio?.telefono_whatsapp && (
+              <p className="mt-1 flex items-center justify-center gap-1.5 text-sm">
+                <Phone size={15} />
+                <a href={enlaceLlamar(negocio.telefono_whatsapp)} className="underline">
+                  {negocio.telefono_whatsapp}
+                </a>
+              </p>
+            )}
+            {llegar && (
+              <a
+                href={llegar}
+                target="_blank"
+                rel="noopener"
+                className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm"
+              >
+                <Navigation size={18} />
+                Cómo llegar
+              </a>
+            )}
           </section>
         )}
 

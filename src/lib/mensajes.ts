@@ -58,3 +58,12 @@ export function mensajePremio(c: { cliente: string; meta: number; enlaceReservar
     texto: `¡Felicitaciones ${datos[0]}! Completaste tus ${datos[1]} cortes: tu próximo corte es GRATIS. Reserva cuando quieras aquí: ${datos[2]}`,
   };
 }
+
+export function mensajeCalificar(c: DatosCita): Plantilla {
+  const datos = [primerNombre(c.cliente), c.barbero, c.enlace];
+  return {
+    nombre: "calificar_servicio",
+    datos,
+    texto: `Hola ${datos[0]}, gracias por venir. ¿Qué tal te pareció tu corte con ${datos[1]}? Califícalo de 1 a 5 estrellas aquí: ${datos[2]}`,
+  };
+}

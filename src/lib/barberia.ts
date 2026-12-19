@@ -10,6 +10,8 @@ export type Barberia = {
   plan: "estandar" | "personalizado";
   logo_url: string | null;
   fondo_url: string | null;
+  latitud?: number | null;
+  longitud?: number | null;
 };
 
 // La barbería a la que lleva la dirección sin nada (tuapp.com), para que los
@@ -31,7 +33,7 @@ export async function buscarBarberia(slug: string) {
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return { supabase, barberia: null };
   const { data } = await supabase
     .from("barberias")
-    .select("id, slug, plan, logo_url, fondo_url")
+    .select("id, slug, plan, logo_url, fondo_url, latitud, longitud")
     .eq("slug", slug)
     .maybeSingle<Barberia>();
   return { supabase, barberia: data };
