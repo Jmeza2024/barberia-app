@@ -67,7 +67,7 @@ export default async function PaginaBarrio({ params }: { params: Promise<{ barri
 
   return (
     <main className="publico mx-auto min-h-svh max-w-md px-4 py-8">
-      <Link href="/barrios" className="inline-flex items-center gap-1 text-sm text-suave hover:text-texto">
+      <Link href="/" className="inline-flex items-center gap-1 text-sm text-suave hover:text-texto">
         <ChevronLeft size={16} />
         Otros barrios
       </Link>

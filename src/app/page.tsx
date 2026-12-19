@@ -1,8 +1,15 @@
-// La dirección sin nada (tuapp.com) lleva a la barbería principal.
-// Así los QR y enlaces viejos siguen funcionando.
-import { redirect } from "next/navigation";
-import { BARBERIA_PRINCIPAL } from "@/lib/barberia";
+// La página principal (turnosyabarberia.netlify.app): el directorio de
+// barberías por barrio. Aquí llega la gente de la publicidad.
+import type { Metadata } from "next";
+import Directorio from "@/components/Directorio";
 
-export default function Raiz() {
-  redirect(`/${BARBERIA_PRINCIPAL}`);
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Turnos Ya Barbería: reserva en la barbería de tu barrio",
+  description: "Encuentra una barbería en tu barrio, mira cuáles están abiertas y reserva tu turno.",
+};
+
+export default function Inicio() {
+  return <Directorio />;
 }

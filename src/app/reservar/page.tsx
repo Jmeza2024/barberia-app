@@ -1,7 +1,6 @@
-// La dirección vieja /reservar lleva a reservar en la barbería principal.
+// La dirección vieja /reservar lleva a la página principal para elegir barbería.
 import { redirect } from "next/navigation";
-import { BARBERIA_PRINCIPAL } from "@/lib/barberia";
 
 export default function ReservarViejo() {
-  redirect(`/${BARBERIA_PRINCIPAL}/reservar`);
+  redirect("/");
 }

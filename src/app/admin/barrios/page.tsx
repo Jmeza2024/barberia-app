@@ -1,7 +1,11 @@
 // Página /admin/barrios: los barrios del directorio público (/barrios).
 // Aquí se crean y se borran. Las barberías se ponen en cada barrio desde
 // la lista de Barberías (/admin), con su punto en el mapa.
-import { ExternalLink, Trash2 } from "lucide-react";
+import { headers } from "next/headers";
+import QRCode from "qrcode";
+import { Trash2 } from "lucide-react";
+import { direccionSitio } from "@/lib/sitio";
+import EnlacePrincipal from "./EnlacePrincipal";
 import Aviso from "@/components/Aviso";
 import BotonConfirmar from "@/components/BotonConfirmar";
 import FormConfirmar from "@/components/FormConfirmar";
@@ -22,6 +26,8 @@ export default async function PaginaBarrios({ searchParams }: { searchParams: Pr
     supabase.from("barberias").select("barrio_id, latitud, activa"),
   ]);
   const lista = (barrios ?? []) as Barrio[];
+  const sitio = direccionSitio(await headers());
+  const qr = await QRCode.toDataURL(sitio, { margin: 2, width: 1000, errorCorrectionLevel: "M" });
   const cuantas = (id: string) => (barberias ?? []).filter((b) => b.barrio_id === id && b.activa).length;
   const sinPunto = (id: string) => (barberias ?? []).filter((b) => b.barrio_id === id && b.activa && b.latitud === null).length;
 
@@ -30,14 +36,10 @@ export default async function PaginaBarrios({ searchParams }: { searchParams: Pr
       <div>
         <h1 className="text-2xl font-bold">Barrios</h1>
         <p className="text-sm text-suave">
-          La gente los ve en{" "}
-          <a href="/barrios" target="_blank" className="inline-flex items-center gap-1 underline">
-            /barrios
-            <ExternalLink size={12} />
-          </a>
-          . Para poner una barbería en un barrio, ve a Barberías y abre &quot;Barrio y mapa&quot;.
+          Para poner una barbería en un barrio, ve a Barberías y abre &quot;Barrio y mapa&quot;.
         </p>
       </div>
+      <EnlacePrincipal enlace={sitio} qr={qr} />
       <Aviso texto={aviso} />
 
       <FormConfirmar
