@@ -41,6 +41,7 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
         diasParaReservar={negocio.data?.dias_para_reservar ?? 14}
         anticipo={negocio.data?.anticipo_activo ? negocio.data.anticipo_valor : null}
         dorado={aspectoDe(barberia).dorado}
+        slug={barberia.slug}
       />
     </main>
   );

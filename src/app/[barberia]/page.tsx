@@ -216,6 +216,12 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
             </ul>
           </section>
         )}
+
+        <p className="mt-8 text-center text-xs text-suave">
+          <Link href={`/${barberia.slug}/privacidad`} className="underline">
+            Política de tratamiento de datos
+          </Link>
+        </p>
       </div>
     </main>
   );

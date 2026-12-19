@@ -24,6 +24,9 @@ test("reservar, ver la cita y cancelarla", async ({ page }, info) => {
 
   await page.getByPlaceholder("Tu nombre").fill("Prueba Automática");
   await page.getByPlaceholder("Celular (WhatsApp)").fill(`300${Date.now().toString().slice(-7)}`);
+  await page.getByRole("checkbox").check();
+  // Las preguntas "¿Seguro...?" se aceptan solas en la prueba.
+  page.on("dialog", (aviso) => aviso.accept());
   await page.getByRole("button", { name: "Confirmar cita" }).click();
 
   await page.waitForURL(/\/cita\/[a-z0-9]+$/);

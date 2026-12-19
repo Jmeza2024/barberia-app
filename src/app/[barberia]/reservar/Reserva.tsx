@@ -39,12 +39,14 @@ type Props = {
   anticipo: number | null;
   // Plan estándar: los servicios con su dibujo dorado.
   dorado: boolean;
+  // La dirección de la barbería, para el enlace a su política de datos.
+  slug: string;
 };
 
 // "cualquiera" = todavía no ha elegido barbero (en el paso 2 siempre elige uno).
 const CUALQUIERA = "cualquiera";
 
-export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, dorado }: Props) {
+export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, dorado, slug }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => crearClienteNavegador(), []);
 
@@ -60,6 +62,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [nota, setNota] = useState("");
+  const [aceptaDatos, setAceptaDatos] = useState(false);
   // Si la barbería pide anticipo: pagar solo el anticipo o el corte completo.
   const [pagoCompleto, setPagoCompleto] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -111,6 +114,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
       p_estilista: estilistaId === CUALQUIERA ? null : estilistaId,
       p_nota: nota,
       p_pago_completo: pagoCompleto,
+      p_acepta_datos: aceptaDatos,
     });
 
     if (error) {
@@ -365,6 +369,23 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
                 </p>
               </fieldset>
             )}
+            {/* Ley 1581: sin esta casilla marcada no se puede reservar. */}
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                required
+                checked={aceptaDatos}
+                onChange={(e) => setAceptaDatos(e.target.checked)}
+                className="mt-1"
+              />
+              <span>
+                Acepto la{" "}
+                <a href={`/${slug}/privacidad`} target="_blank" rel="noopener" className="underline">
+                  política de tratamiento de datos
+                </a>{" "}
+                para que la barbería use mi nombre y celular para mis citas.
+              </span>
+            </label>
             <button
               type="submit"
               disabled={enviando}
