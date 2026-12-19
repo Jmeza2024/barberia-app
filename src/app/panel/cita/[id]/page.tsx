@@ -19,7 +19,8 @@ import {
   sumarDias,
 } from "@/lib/formato";
 import { colorEstado, nombreEstado, type EstadoCita } from "@/lib/estados";
-import { mensajeCambiada, mensajeCancelada, mensajePremio } from "@/lib/mensajes";
+import { mensajeCalificar, mensajeCambiada, mensajeCancelada, mensajePremio } from "@/lib/mensajes";
+import Estrellas from "@/components/Estrellas";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
 import { direccionSitio } from "@/lib/sitio";
 import { cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
@@ -102,6 +103,12 @@ export default async function PaginaCitaEquipo({
     supabase.from("negocio").select("cortes_para_premio").single(),
   ]);
   const tarjeta = (datosTarjeta as Tarjeta[] | null)?.[0];
+
+  // Si ya se atendió: ¿el cliente ya calificó?
+  const { data: calificacion } =
+    cita.estado === "atendida"
+      ? await supabase.from("calificaciones").select("estrellas, comentario").eq("cita_id", cita.id).maybeSingle()
+      : { data: null };
 
   // La foto del comprobante es privada: se abre con un enlace que dura 10 minutos.
   const fotoComprobante = cita.comprobante
@@ -263,6 +270,30 @@ export default async function PaginaCitaEquipo({
             <FormConfirmar pregunta="¿Seguro que el cliente no vino?" action={marcarEstado.bind(null, cita.id, "no_vino")}>
               <button className={estiloBoton}>No vino</button>
             </FormConfirmar>
+          )}
+        </div>
+      )}
+
+      {/* Atendida: pedirle al cliente que califique, o ver lo que calificó. */}
+      {cita.estado === "atendida" && (
+        <div className="mt-4 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+          {calificacion ? (
+            <>
+              <p className="flex items-center gap-2 font-semibold">
+                Calificó el servicio <Estrellas valor={calificacion.estrellas} />
+              </p>
+              {calificacion.comentario && <p className="mt-1 text-suave">&quot;{calificacion.comentario}&quot;</p>}
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">Pídele al cliente que califique el servicio</p>
+              <a
+                href={enlaceWhatsAppConMensaje(cita.clientes.telefono, mensajeCalificar(datosCita).texto)}
+                className="mt-2 inline-block rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white"
+              >
+                Pedir calificación por WhatsApp
+              </a>
+            </>
           )}
         </div>
       )}

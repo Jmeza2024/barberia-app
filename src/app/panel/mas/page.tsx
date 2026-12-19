@@ -1,6 +1,6 @@
 // Página /panel/mas: en el celular, las opciones que no caben en la barra de abajo.
 import Link from "next/link";
-import { BarChart3, Calculator, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Shield, Users, Wallet } from "lucide-react";
+import { BarChart3, Calculator, ChevronRight, Clock, LogOut, Package, QrCode, Scissors, Shield, Star, Users, Wallet } from "lucide-react";
 import { esAdmin, obtenerPerfil } from "@/lib/sesion";
 import { cerrarSesion } from "../../ingresar/acciones";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
@@ -22,6 +22,7 @@ export default async function PaginaMas() {
       icono: Clock,
     },
     { href: "/panel/qr", nombre: "Mi QR", detalle: "El código para que reserven", icono: QrCode },
+    { href: "/panel/calificaciones", nombre: "Calificaciones", detalle: "Lo que opinan los clientes", icono: Star },
     ...(esDueno
       ? [
           { href: "/panel/servicios", nombre: "Servicios", detalle: "Nombres, precios y duración", icono: Scissors },

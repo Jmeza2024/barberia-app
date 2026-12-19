@@ -17,6 +17,7 @@ import {
   QrCode,
   Receipt,
   Scissors,
+  Star,
   Users,
   Wallet,
   type LucideIcon,
@@ -37,6 +38,7 @@ export default function NavPanel({ esDueno }: { esDueno: boolean }) {
     ...(PRODUCTOS_ACTIVOS ? [{ href: "/panel/productos", nombre: "Productos", icono: Package }] : []),
     { href: "/panel/horario", nombre: "Horario", icono: Clock },
     { href: "/panel/qr", nombre: "Mi QR", icono: QrCode },
+    { href: "/panel/calificaciones", nombre: "Calificaciones", icono: Star },
     ...(esDueno
       ? [
           { href: "/panel/servicios", nombre: "Servicios", icono: Scissors },

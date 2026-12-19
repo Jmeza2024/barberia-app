@@ -12,6 +12,8 @@ import { FondoBarberia } from "@/components/MarcaBarberia";
 import VolverInicio from "@/components/VolverInicio";
 import FormConfirmar from "@/components/FormConfirmar";
 import SubirComprobante from "./SubirComprobante";
+import CalificarServicio from "./CalificarServicio";
+import Estrellas from "@/components/Estrellas";
 import { type EstadoAnticipo } from "@/lib/anticipo";
 import { direccionSitio } from "@/lib/sitio";
 
@@ -58,6 +60,10 @@ export default async function PaginaCita({
   // Para mostrar la foto de fondo de la barbería de la cita.
   const { barberia } = await buscarBarberia(cita.barberia);
 
+  // ¿Ya puede calificar el servicio, o ya lo calificó?
+  const { data: datosCalificacion } = await supabase.rpc("calificacion_de_cita", { p_codigo: codigo });
+  const calificacion = (datosCalificacion as { puede_calificar: boolean; estrellas: number | null }[] | null)?.[0];
+
   const sePuedeCancelar = cita.estado === "confirmada" && new Date(cita.inicio) > new Date();
   const confirmada = cita.estado === "confirmada";
   // Pago: falta subir la foto (pendiente o rechazada), ya la subió o ya se aprobó.
@@ -79,6 +85,13 @@ export default async function PaginaCita({
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black">
           <Check size={30} strokeWidth={3} />
         </span>
+      )}
+      {/* Apenas el barbero termina el corte, lo primero que ve es la calificación. */}
+      {calificacion?.puede_calificar && <CalificarServicio codigo={codigo} barbero={cita.estilista} />}
+      {calificacion?.estrellas && (
+        <p className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+          ¡Gracias por calificar! <Estrellas valor={calificacion.estrellas} />
+        </p>
       )}
       <h1 className="mt-4 text-3xl font-bold uppercase">
         {cita.estado === "confirmada" ? `¡Listo, ${cita.cliente}!` : "Tu cita"}

@@ -1,6 +1,7 @@
 // Página de inicio de cada barbería (/navia, /el-corte...). Es un "componente de servidor": se ejecuta en el
 // servidor, pide los datos a Supabase y envía el HTML ya listo al celular.
 import Link from "next/link";
+import Estrellas from "@/components/Estrellas";
 import { notFound } from "next/navigation";
 import { aspectoDe, buscarBarberia, claseAspecto } from "@/lib/barberia";
 import { CalendarPlus, CalendarX, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
@@ -28,7 +29,14 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
   const { supabase, barberia } = await buscarBarberia((await params).barberia);
   if (!barberia) notFound();
 
-  const [{ data: negocio }, { data: servicios, error }, { data: productos }, { data: equipo }] = await Promise.all([
+  const [
+    { data: negocio },
+    { data: servicios, error },
+    { data: productos },
+    { data: equipo },
+    { data: resumen },
+    { data: resenas },
+  ] = await Promise.all([
     supabase
       .from("negocio")
       .select("nombre, direccion, telefono_whatsapp, hora_apertura, hora_cierre, cortes_para_premio")
@@ -47,7 +55,17 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
       : Promise.resolve({ data: [] }),
     // El equipo: nombre y foto de cada barbero.
     supabase.from("estilistas_publicos").select("id, nombre, foto_url").eq("barberia_id", barberia.id).order("nombre"),
+    // Calificaciones: el promedio de la barbería y de cada barbero, y las últimas reseñas.
+    supabase.rpc("resumen_calificaciones", { p_barberia: barberia.id }),
+    supabase.rpc("ultimas_resenas", { p_barberia: barberia.id, p_cuantas: 5 }),
   ]);
+
+  type Promedio = { estilista_id: string | null; promedio: number; cantidad: number };
+  const promedios = ((resumen as Promedio[] | null) ?? []).filter((r) => Number(r.cantidad) > 0);
+  const total = promedios.find((r) => r.estilista_id === null);
+  const promedioDe = (id: string) => promedios.find((r) => r.estilista_id === id);
+  type Resena = { estrellas: number; comentario: string; cliente: string; barbero: string; creado_en: string };
+  const ultimas = (resenas as Resena[] | null) ?? [];
 
   // Agrupa los servicios por categoría: { Cortes: [...], Barba: [...] }
   const porCategoria = new Map<string, Servicio[]>();
@@ -75,6 +93,13 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
             <p className="mt-4 flex items-center justify-center gap-1.5 text-sm text-suave">
               <Clock size={14} />
               Abierto de {formatoHoraSola(negocio.hora_apertura)} a {formatoHoraSola(negocio.hora_cierre)}
+            </p>
+          )}
+          {total && (
+            <p className="mt-2 flex items-center justify-center gap-2 text-sm">
+              <Estrellas valor={Number(total.promedio)} />
+              <span className="font-semibold">{Number(total.promedio).toFixed(1)}</span>
+              <span className="text-suave">({total.cantidad} calificaciones)</span>
             </p>
           )}
 
@@ -211,6 +236,31 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
                     </span>
                   )}
                   <span className="font-medium">{barbero.nombre}</span>
+                  {promedioDe(barbero.id) && (
+                    <span className="flex items-center gap-1 text-xs text-suave">
+                      <Estrellas valor={Number(promedioDe(barbero.id)!.promedio)} tamano={12} />
+                      {Number(promedioDe(barbero.id)!.promedio).toFixed(1)}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {ultimas.length > 0 && (
+          <section className="mt-6 rounded-2xl border border-borde bg-tarjeta px-5 py-8">
+            <h2 className="texto-plata text-center text-2xl font-bold tracking-[0.12em] uppercase">
+              Lo que dicen nuestros clientes
+            </h2>
+            <ul className="mt-6 space-y-4">
+              {ultimas.map((r, i) => (
+                <li key={i} className="border-b border-borde pb-4 last:border-0 last:pb-0">
+                  <Estrellas valor={r.estrellas} tamano={14} />
+                  <p className="mt-1 text-sm">&quot;{r.comentario}&quot;</p>
+                  <p className="mt-1 text-xs text-suave">
+                    {r.cliente}, con {r.barbero}
+                  </p>
                 </li>
               ))}
             </ul>
