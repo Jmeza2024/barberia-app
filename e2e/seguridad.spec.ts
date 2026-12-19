@@ -21,7 +21,7 @@ test.describe("Seguridad de la base de datos", () => {
   test("un visitante no puede cambiar barberos ni servicios", async ({ request }) => {
     // Si la seguridad fallara, este intento sí cambiaría nombres: solo en una base de pruebas.
     test.skip(!ESCRIBIR, "Intenta escribir: activa con E2E_ESCRIBIR=1 (solo en una base de pruebas)");
-    for (const tabla of ["estilistas_publicos", "estilistas", "servicios", "negocio"]) {
+    for (const tabla of ["estilistas_publicos", "estilistas", "servicios", "negocio", "barrios"]) {
       const r = await request.patch(`${URL}/rest/v1/${tabla}?nombre=not.is.null`, {
         headers: { ...h, Prefer: "return=representation" },
         data: { nombre: "HACKEADO" },

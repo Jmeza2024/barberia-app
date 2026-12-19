@@ -7,6 +7,7 @@ import { exigirAdmin } from "@/lib/sesion";
 import { cambiarActiva, cambiarPlan } from "./acciones";
 import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
+import Ubicacion from "./Ubicacion";
 import FormConfirmar from "@/components/FormConfirmar";
 
 type Fila = {
@@ -28,8 +29,22 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
   const { data } = await supabase.rpc("listar_barberias");
   const barberias = (data ?? []) as Fila[];
   // El logo, la foto y la mensualidad de cada una (el administrador puede leer todas).
-  type Extra = { logo_url: string | null; fondo_url: string | null; precio_mensual: number; pagado_hasta: string | null; cobro_desde: string | null };
-  const { data: extras } = await supabase.from("barberias").select("id, logo_url, fondo_url, precio_mensual, pagado_hasta, cobro_desde");
+  type Extra = {
+    logo_url: string | null;
+    fondo_url: string | null;
+    precio_mensual: number;
+    pagado_hasta: string | null;
+    cobro_desde: string | null;
+    barrio_id: string | null;
+    latitud: number | null;
+    longitud: number | null;
+  };
+  const [{ data: extras }, { data: barrios }] = await Promise.all([
+    supabase
+      .from("barberias")
+      .select("id, logo_url, fondo_url, precio_mensual, pagado_hasta, cobro_desde, barrio_id, latitud, longitud"),
+    supabase.from("barrios").select("id, nombre, ciudad").order("ciudad").order("nombre"),
+  ]);
   const marcaDe = new Map((extras ?? []).map((m) => [m.id as string, m as Extra]));
   const activas = barberias.filter((b) => b.activa).length;
 
@@ -105,6 +120,14 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
               precio={marcaDe.get(b.id)?.precio_mensual ?? 0}
               pagadoHasta={marcaDe.get(b.id)?.pagado_hasta ?? null}
               cobroDesde={marcaDe.get(b.id)?.cobro_desde ?? null}
+            />
+            <Ubicacion
+              id={b.id}
+              nombre={b.nombre ?? b.slug}
+              barrioId={marcaDe.get(b.id)?.barrio_id ?? null}
+              latitud={marcaDe.get(b.id)?.latitud ?? null}
+              longitud={marcaDe.get(b.id)?.longitud ?? null}
+              barrios={barrios ?? []}
             />
             {b.plan === "personalizado" ? (
               <Imagenes id={b.id} logo={marcaDe.get(b.id)?.logo_url ?? null} fondo={marcaDe.get(b.id)?.fondo_url ?? null} />

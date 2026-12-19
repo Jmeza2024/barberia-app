@@ -254,3 +254,66 @@ export async function borrarCobro(id: string) {
   revalidatePath("/admin/ganancias");
   volverGanancias("Cobro borrado");
 }
+
+// ---------- Barrios ----------
+// Los barrios del directorio público (/barrios). Cada barbería se pone en
+// un barrio y con su punto en el mapa desde /admin.
+
+function volverBarrios(texto: string): never {
+  redirect(`/admin/barrios?aviso=${encodeURIComponent(texto)}`);
+}
+
+export async function crearBarrio(datos: FormData) {
+  const { supabase } = await exigirAdmin();
+  const nombre = String(datos.get("nombre") ?? "").trim().replace(/\s+/g, " ");
+  const ciudad = String(datos.get("ciudad") ?? "").trim().replace(/\s+/g, " ");
+  if (nombre.length < 2 || nombre.length > 60) volverBarrios("Escribe el nombre del barrio");
+  if (ciudad.length < 2 || ciudad.length > 60) volverBarrios("Escribe la ciudad");
+
+  const slug = aSlug(`${nombre} ${ciudad}`);
+  const { error } = await supabase.from("barrios").insert({ nombre, ciudad, slug });
+  if (error) {
+    volverBarrios(error.code === "23505" ? `${nombre} (${ciudad}) ya existe` : `No se pudo crear: ${error.message}`);
+  }
+  revalidatePath("/admin/barrios");
+  volverBarrios(`Barrio ${nombre} creado. Ahora ponle barberías desde la lista de Barberías.`);
+}
+
+// Borra un barrio. Sus barberías no se borran: solo quedan sin barrio.
+export async function borrarBarrio(id: string) {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id)) volverBarrios("Barrio no válido");
+  const { error } = await supabase.from("barrios").delete().eq("id", id);
+  if (error) volverBarrios(`No se pudo borrar: ${error.message}`);
+  revalidatePath("/admin/barrios");
+  volverBarrios("Barrio borrado");
+}
+
+// "6.2442, -75.5812" (como lo copia Google Maps) -> [6.2442, -75.5812].
+function leerCoordenadas(texto: string): [number, number] | null {
+  const numeros = texto.match(/-?\d+(?:\.\d+)?/g);
+  if (!numeros || numeros.length !== 2) return null;
+  const [lat, lng] = numeros.map(Number);
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return [lat, lng];
+}
+
+// El barrio y el punto en el mapa de una barbería.
+export async function guardarUbicacion(id: string, datos: FormData) {
+  const { supabase } = await exigirAdmin();
+  if (!UUID.test(id)) volver("Barbería no válida");
+  const barrio = String(datos.get("barrio") ?? "");
+  if (barrio && !UUID.test(barrio)) volver("Elige un barrio de la lista");
+  const texto = String(datos.get("coordenadas") ?? "").trim();
+  const punto = texto ? leerCoordenadas(texto) : null;
+  if (texto && !punto) volver("Las coordenadas no se entienden. Cópialas de Google Maps, por ejemplo: 6.2442, -75.5812");
+
+  const { error } = await supabase
+    .from("barberias")
+    .update({ barrio_id: barrio || null, latitud: punto?.[0] ?? null, longitud: punto?.[1] ?? null })
+    .eq("id", id);
+  if (error) volver(`No se pudo guardar: ${error.message}`);
+  revalidatePath("/admin");
+  revalidatePath("/barrios", "layout");
+  volver("Ubicación guardada");
+}

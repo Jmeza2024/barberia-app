@@ -4,10 +4,11 @@ import Link from "next/link";
 import Estrellas from "@/components/Estrellas";
 import { notFound } from "next/navigation";
 import { aspectoDe, buscarBarberia, claseAspecto } from "@/lib/barberia";
-import { CalendarPlus, CalendarX, ChevronDown, Clock, Gift, MapPin, MessageCircle } from "lucide-react";
+import { CalendarPlus, CalendarX, ChevronDown, Clock, Gift, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import Mapa from "@/components/Mapa";
 import Adorno from "@/components/Adorno";
 import IconoServicio from "@/components/IconoServicio";
-import { enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
+import { enlaceComoLlegar, enlaceLlamar, enlaceWhatsApp, formatoHoraSola, formatoPesos } from "@/lib/formato";
 import { FondoBarberia, PortadaBarberia } from "@/components/MarcaBarberia";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
@@ -77,6 +78,11 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
   // Plan estándar: cada servicio lleva su dibujo en un recuadro dorado.
   const { dorado } = aspectoDe(barberia);
 
+  // Cómo llegar: con el punto del mapa si lo tiene; si no, con la dirección.
+  const llegar = enlaceComoLlegar({ ...barberia, direccion: negocio?.direccion });
+  const contactos = [negocio?.telefono_whatsapp, negocio?.telefono_whatsapp, llegar].filter(Boolean);
+  const tienePunto = barberia.latitud != null && barberia.longitud != null;
+
   const estiloAccion =
     "flex items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm backdrop-blur";
 
@@ -112,19 +118,22 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
           </Link>
 
           {/* Contacto: solo aparecen los botones con datos */}
-          {negocio && (negocio.telefono_whatsapp || negocio.direccion) && (
-            <div className="mt-3 grid w-full grid-cols-2 gap-2">
-              {negocio.telefono_whatsapp && (
+          {contactos.length > 0 && (
+            <div className={`mt-3 grid w-full gap-2 ${contactos.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+              {negocio?.telefono_whatsapp && (
                 <a href={enlaceWhatsApp(negocio.telefono_whatsapp)} className={estiloAccion}>
                   <MessageCircle size={18} />
                   WhatsApp
                 </a>
               )}
-              {negocio.direccion && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(negocio.direccion)}`}
-                  className={estiloAccion}
-                >
+              {negocio?.telefono_whatsapp && (
+                <a href={enlaceLlamar(negocio.telefono_whatsapp)} className={estiloAccion}>
+                  <Phone size={18} />
+                  Llamar
+                </a>
+              )}
+              {llegar && (
+                <a href={llegar} target="_blank" rel="noopener" className={estiloAccion}>
                   <MapPin size={18} />
                   Cómo llegar
                 </a>
@@ -264,6 +273,53 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {/* Dónde estamos: el mapa, la dirección, el número y cómo llegar */}
+        {(tienePunto || negocio?.direccion) && (
+          <section className="mt-6 rounded-2xl border border-borde bg-tarjeta px-5 py-8">
+            <h2 className="texto-plata text-center text-2xl font-bold tracking-[0.12em] uppercase">Dónde estamos</h2>
+            {tienePunto && (
+              <div className="mt-6">
+                <Mapa
+                  puntos={[
+                    {
+                      lat: barberia.latitud!,
+                      lng: barberia.longitud!,
+                      titulo: negocio?.nombre ?? barberia.slug,
+                      detalle: negocio?.direccion ?? undefined,
+                    },
+                  ]}
+                  alto={220}
+                />
+              </div>
+            )}
+            {negocio?.direccion && (
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-sm">
+                <MapPin size={15} />
+                {negocio.direccion}
+              </p>
+            )}
+            {negocio?.telefono_whatsapp && (
+              <p className="mt-1 flex items-center justify-center gap-1.5 text-sm">
+                <Phone size={15} />
+                <a href={enlaceLlamar(negocio.telefono_whatsapp)} className="underline">
+                  {negocio.telefono_whatsapp}
+                </a>
+              </p>
+            )}
+            {llegar && (
+              <a
+                href={llegar}
+                target="_blank"
+                rel="noopener"
+                className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-zinc-600/60 bg-black/30 py-3 text-sm"
+              >
+                <Navigation size={18} />
+                Cómo llegar
+              </a>
+            )}
           </section>
         )}
 
