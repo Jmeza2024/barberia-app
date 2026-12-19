@@ -8,6 +8,9 @@ import { cambiarActiva, cambiarPlan } from "./acciones";
 import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
 import Ubicacion from "./Ubicacion";
+import EnlaceCitas from "./EnlaceCitas";
+import { headers } from "next/headers";
+import { direccionSitio } from "@/lib/sitio";
 import FormConfirmar from "@/components/FormConfirmar";
 
 type Fila = {
@@ -46,6 +49,7 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
     supabase.from("barrios").select("id, nombre, ciudad").order("ciudad").order("nombre"),
   ]);
   const marcaDe = new Map((extras ?? []).map((m) => [m.id as string, m as Extra]));
+  const sitio = direccionSitio(await headers());
   const activas = barberias.filter((b) => b.activa).length;
 
   return (
@@ -115,6 +119,7 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
                 </button>
               </FormConfirmar>
             </div>
+            <EnlaceCitas enlace={`${sitio}/${b.slug}/reservar`} />
             <Mensualidad
               id={b.id}
               precio={marcaDe.get(b.id)?.precio_mensual ?? 0}
