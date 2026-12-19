@@ -14,9 +14,8 @@ export type Barberia = {
   longitud?: number | null;
 };
 
-// La barbería a la que lleva la dirección sin nada (tuapp.com), para que los
-// QR y enlaces viejos sigan funcionando. Se puede cambiar en Netlify con la
-// variable BARBERIA_PRINCIPAL (si no está, es "navia").
+// La barbería que trae su logo y su foto dentro de la app (Navia). Se puede
+// cambiar en Netlify con la variable BARBERIA_PRINCIPAL.
 export const BARBERIA_PRINCIPAL = process.env.BARBERIA_PRINCIPAL?.trim() || "navia";
 
 // Cliente para la parte pública: no usa la sesión, así un barbero conectado

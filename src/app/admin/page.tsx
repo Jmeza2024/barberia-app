@@ -8,6 +8,10 @@ import { cambiarActiva, cambiarPlan } from "./acciones";
 import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
 import Ubicacion from "./Ubicacion";
+import EnlaceCitas from "./EnlaceCitas";
+import { headers } from "next/headers";
+import { direccionSitio } from "@/lib/sitio";
+import QRCode from "qrcode";
 import FormConfirmar from "@/components/FormConfirmar";
 
 type Fila = {
@@ -46,6 +50,14 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
     supabase.from("barrios").select("id, nombre, ciudad").order("ciudad").order("nombre"),
   ]);
   const marcaDe = new Map((extras ?? []).map((m) => [m.id as string, m as Extra]));
+  const sitio = direccionSitio(await headers());
+  // El QR de cada barbería, en imagen grande para descargar.
+  const qrs = await Promise.all(
+    barberias.map((b) =>
+      QRCode.toDataURL(`${sitio}/${b.slug}`, { margin: 2, width: 1000, errorCorrectionLevel: "M" }),
+    ),
+  );
+  const qrDe = new Map(barberias.map((b, i) => [b.id, qrs[i]]));
   const activas = barberias.filter((b) => b.activa).length;
 
   return (
@@ -115,6 +127,7 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
                 </button>
               </FormConfirmar>
             </div>
+            <EnlaceCitas slug={b.slug} sitio={sitio} qr={qrDe.get(b.id) ?? ""} />
             <Mensualidad
               id={b.id}
               precio={marcaDe.get(b.id)?.precio_mensual ?? 0}
