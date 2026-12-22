@@ -78,16 +78,23 @@ export default function TarjetaBarberia({
             ) : (
               <span>Nueva</span>
             )}
-            {mostrarBarrio && <span>· {b.barrio}</span>}
             {distancia !== undefined && <span className="font-semibold text-ya">· {textoDistancia(distancia)}</span>}
           </p>
         </div>
       </div>
 
-      {b.direccion && (
+      {(b.direccion || mostrarBarrio) && (
         <p className="mt-3 flex items-center gap-1.5 text-sm text-zinc-300">
           <MapPin size={14} className="shrink-0 text-zinc-500" />
-          {b.direccion}
+          <span className="min-w-0">
+            {b.direccion}
+            {mostrarBarrio && (
+              <span className="font-semibold text-white">
+                {b.direccion ? " · " : ""}
+                {b.barrio}
+              </span>
+            )}
+          </span>
         </p>
       )}
       <p className="mt-1 text-xs text-zinc-500">
