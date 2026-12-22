@@ -74,6 +74,13 @@ export async function revisarComprobante(id: string, aprobado: boolean) {
 // Cuando el corte se va a demorar más (un diseño, un tinte...), el barbero
 // alarga la cita. Si choca con la siguiente cita, la base de datos no deja
 // guardarlo y le decimos con quién choca para que lo arregle primero.
+// Los minutos que el barbero escribe a mano (de 1 a 240).
+export async function ajustarDuracionEscrita(id: string, datos: FormData) {
+  const minutos = Math.round(Number(datos.get("minutos")));
+  if (!(minutos >= 1 && minutos <= 240)) redirect(`/panel/cita/${id}?error=minutos`);
+  await ajustarDuracion(id, minutos);
+}
+
 export async function ajustarDuracion(id: string, minutos: number) {
   const supabase = await crearClienteServidor();
   const { data: cita } = await supabase

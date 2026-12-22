@@ -23,7 +23,7 @@ import { mensajeCalificar, mensajeCambiada, mensajeCancelada, mensajePremio } fr
 import Estrellas from "@/components/Estrellas";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
 import { direccionSitio } from "@/lib/sitio";
-import { ajustarDuracion, cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
+import { ajustarDuracion, ajustarDuracionEscrita, cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
 import FormConfirmar from "@/components/FormConfirmar";
 import { colorAnticipo, nombreAnticipo, type EstadoAnticipo } from "@/lib/anticipo";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
@@ -176,6 +176,11 @@ export default async function PaginaCitaEquipo({
           <strong>{parametros.con ?? "otro cliente"}</strong>
           {parametros.a && !Number.isNaN(Date.parse(parametros.a)) ? ` (a las ${formatoHora(parametros.a)})` : ""}.
           Mueve esa cita primero o alarga menos tiempo.
+        </p>
+      )}
+      {parametros.error === "minutos" && (
+        <p className="mt-4 rounded-xl bg-red-950/60 p-4 text-sm text-red-200">
+          Escribe entre 1 y 240 minutos.
         </p>
       )}
       {parametros.error === "ocupada" && (
@@ -385,6 +390,25 @@ export default async function PaginaCitaEquipo({
               </FormConfirmar>
             ))}
           </div>
+          {/* O los minutos exactos */}
+          <FormConfirmar
+            pregunta="¿Seguro que quieres alargar la cita esos minutos?"
+            action={ajustarDuracionEscrita.bind(null, cita.id)}
+            className="mt-2 flex gap-2"
+          >
+            <input
+              name="minutos"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={240}
+              required
+              placeholder="Otros minutos, ej. 10"
+              aria-label="Minutos para alargar la cita"
+              className="min-w-0 flex-1 rounded-lg border border-borde bg-transparent p-2 text-sm"
+            />
+            <button className="rounded-lg border border-borde px-4 py-2 text-sm font-semibold">Alargar</button>
+          </FormConfirmar>
         </div>
       )}
 
