@@ -9,7 +9,6 @@ import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
 import Ubicacion from "./Ubicacion";
 import LogoBarberia from "@/components/turnosya/LogoBarberia";
-import { BARBERIA_PRINCIPAL, INTEGRADO } from "@/lib/barberia";
 import EnlaceCitas from "./EnlaceCitas";
 import { headers } from "next/headers";
 import { direccionSitio } from "@/lib/sitio";
@@ -87,7 +86,7 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-center gap-3">
                 <LogoBarberia
-                  logo={marcaDe.get(b.id)?.logo_url ?? (b.slug === BARBERIA_PRINCIPAL ? INTEGRADO : null)}
+                  logo={marcaDe.get(b.id)?.logo_url ?? null}
                   nombre={b.nombre ?? b.slug}
                 />
                 <div>
