@@ -55,7 +55,7 @@ export default async function PaginaAnticipo({ searchParams }: { searchParams: P
             className={campo}
           />
         </label>
-        <button className="boton-plata w-full rounded-xl py-3 font-semibold text-black">Guardar</button>
+        <button className="boton-plata w-full rounded-xl py-3 font-semibold text-ty">Guardar</button>
       </FormConfirmar>
     </section>
   );

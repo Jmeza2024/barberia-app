@@ -176,7 +176,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-full border text-sm font-semibold transition-colors ${
                     actual
-                      ? "border-white bg-white text-black"
+                      ? "border-ya bg-ya text-ty"
                       : hecho
                         ? "border-white/70 text-white"
                         : "border-borde text-suave"
@@ -273,7 +273,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
                   onClick={() => setFecha(d)}
                   className={`min-w-16 rounded-xl border p-2 text-center ${
                     elegido
-                      ? "border-white bg-white text-black"
+                      ? "border-ya bg-ya text-ty"
                       : "border-borde bg-tarjeta"
                   }`}
                 >
@@ -321,7 +321,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
                           setHora(h.inicio);
                           setPaso(4);
                         }}
-                        className="rounded-lg border border-borde bg-tarjeta py-3 text-sm font-medium hover:border-white"
+                        className="rounded-lg border border-borde bg-tarjeta py-3 text-sm font-medium hover:border-ya"
                       >
                         {formatoHora(h.inicio)}
                       </button>
@@ -438,7 +438,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
             <button
               type="submit"
               disabled={enviando}
-              className="w-full rounded-xl boton-plata py-4 font-semibold text-black disabled:opacity-50"
+              className="w-full rounded-xl boton-plata py-4 font-semibold text-ty disabled:opacity-50"
             >
               {enviando ? "Reservando…" : "Confirmar cita"}
             </button>

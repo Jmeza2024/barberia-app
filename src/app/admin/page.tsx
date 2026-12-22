@@ -71,7 +71,7 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
             {activas} activa(s) de {barberias.length}
           </p>
         </div>
-        <Link href="/admin/nueva" className="boton-plata flex items-center gap-2 rounded-xl px-4 py-3 font-semibold text-black">
+        <Link href="/admin/nueva" className="boton-plata flex items-center gap-2 rounded-xl px-4 py-3 font-semibold text-ty">
           <Plus size={18} />
           Nueva barbería
         </Link>

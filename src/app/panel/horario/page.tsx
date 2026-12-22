@@ -201,7 +201,7 @@ export default async function PaginaHorario({
           <p className="mt-2 text-xs text-suave">
             Las citas que ya estaban reservadas no se mueven. Si cambias el horario de un día que ya tiene citas, revísalas en la agenda.
           </p>
-          <button className="boton-plata mt-4 w-full rounded-xl py-3 font-semibold text-black">Guardar horario</button>
+          <button className="boton-plata mt-4 w-full rounded-xl py-3 font-semibold text-ty">Guardar horario</button>
         </FormConfirmar>
       )}
 

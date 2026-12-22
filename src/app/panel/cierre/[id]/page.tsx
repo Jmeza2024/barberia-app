@@ -96,7 +96,7 @@ export default async function PaginaUnCierre({
                 <BotonConfirmar
                   accion={marcarPagado.bind(null, cierre.id, l.id, true)}
                   pregunta={`¿Seguro que ya le pagaste ${formatoPesos(l.a_pagar)} a ${l.nombre}?`}
-                  className="rounded-lg boton-plata px-4 py-2 font-semibold text-black"
+                  className="rounded-lg boton-plata px-4 py-2 font-semibold text-ty"
                 >
                   Marcar pagado
                 </BotonConfirmar>
@@ -164,8 +164,8 @@ function Cifra({
   resaltar?: boolean;
 }) {
   return (
-    <div className={`rounded-xl p-3 ${resaltar ? "bg-white text-black" : "border border-borde"}`}>
-      <p className={`text-xs ${resaltar ? "text-black/60" : "text-suave"}`}>{titulo}</p>
+    <div className={`rounded-xl p-3 ${resaltar ? "bg-ya text-ty" : "border border-borde"}`}>
+      <p className={`text-xs ${resaltar ? "text-ty/60" : "text-suave"}`}>{titulo}</p>
       <p className="text-lg font-bold">{valor}</p>
       {detalle && <p className="text-xs text-suave">{detalle}</p>}
     </div>

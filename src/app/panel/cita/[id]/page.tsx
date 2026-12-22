@@ -243,7 +243,7 @@ export default async function PaginaCitaEquipo({
                 action={revisarComprobante.bind(null, cita.id, true)}
                 pregunta={`¿Seguro que ya te llegaron los ${formatoPesos(cita.anticipo)}?`}
               >
-                <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black">
+                <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty">
                   ✓ Sí llegó el pago
                 </button>
               </FormConfirmar>
@@ -275,7 +275,7 @@ export default async function PaginaCitaEquipo({
       {confirmada && (
         <div className="mt-4 flex flex-wrap gap-2">
           <FormConfirmar pregunta="¿Seguro que quieres marcar esta cita como atendida?" action={marcarEstado.bind(null, cita.id, "atendida")}>
-            <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black">
+            <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty">
               ✓ Atendida
             </button>
           </FormConfirmar>
@@ -384,7 +384,7 @@ export default async function PaginaCitaEquipo({
                   href={`/panel/cita/${cita.id}?fecha=${d}${esDueno ? `&barbero=${barberoNuevo}` : ""}`}
                   className={`min-w-14 rounded-xl border p-2 text-center ${
                     elegido
-                      ? "border-white bg-white text-black"
+                      ? "border-ya bg-ya text-ty"
                       : "border-borde"
                   }`}
                 >

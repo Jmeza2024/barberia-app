@@ -1,19 +1,18 @@
 @import "tailwindcss";
 
 /*
-  Colores de la barbería: gris carbón, gris y blanco. El fondo era casi negro
-  y se aclaró a gris carbón para que no se vea tan oscuro.
+  Colores de TurnosYa en toda la app: negro, gris oscuro y verde neón.
   Se definen una sola vez aquí y Tailwind crea las clases solas:
   bg-fondo, bg-tarjeta, border-borde, text-suave, etc.
   Si algún día quieren otro tono, se cambia solo en este archivo.
 */
 @theme {
-  --color-fondo: #232428; /* fondo de toda la app: gris carbón */
-  --color-tarjeta: rgb(44 45 50 / 0.85); /* tarjetas: un poco transparentes, deja ver el fondo */
-  --color-borde: #46474e; /* líneas y bordes */
-  --color-suave: #b5b0a6; /* texto secundario: duración, "con Carlos" */
+  --color-fondo: #0b0b0f; /* fondo de toda la app: negro */
+  --color-tarjeta: #17171e; /* tarjetas */
+  --color-borde: #2c2c36; /* líneas y bordes */
+  --color-suave: #9d9daa; /* texto secundario: duración, "con Carlos" */
   --color-texto: #f4f4f5; /* texto principal y precios */
-  --color-boton: #34353b; /* botones secundarios */
+  --color-boton: #22222b; /* botones secundarios */
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-titulo: var(--font-oswald), var(--font-inter), sans-serif;
@@ -37,17 +36,12 @@
 }
 
 /*
-  El fondo: gris carbón con tres capas encima.
-  1. Una luz suave arriba (como un foco sobre el sillón).
-  2. Un patrón art déco de abanicos (public/patron.svg), casi invisible.
-  3. Un grano fino (body::after) que le da textura de papel o cuero.
-  background-attachment: fixed hace que el fondo no se mueva al bajar.
+  El fondo: negro con un brillo verde muy suave arriba y un grano fino
+  (body::after). background-attachment: fixed hace que no se mueva al bajar.
 */
 body {
   background-color: var(--color-fondo);
-  background-image:
-    radial-gradient(ellipse 90% 45% at 50% -5%, rgb(255 255 255 / 0.09), transparent 70%),
-    url("/patron.svg");
+  background-image: radial-gradient(ellipse 90% 40% at 50% -5%, rgb(198 255 61 / 0.07), transparent 70%);
   background-attachment: fixed;
   color: var(--color-texto);
   font-family: var(--font-sans);
@@ -58,47 +52,39 @@ body::after {
   inset: 0;
   z-index: 50;
   pointer-events: none;
-  opacity: 0.06;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* Clases propias. Se usan como cualquier clase de Tailwind: className="boton-plata". */
 
-/* Botón principal: blanco con un brillo metálico, como una navaja. */
+/* Botón principal: verde neón con letra negra, el mismo de TurnosYa.
+   (Se sigue llamando "boton-plata" para no tener que cambiarlo en cada página.) */
 @utility boton-plata {
-  background-image: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%);
-  color: #0b0b0c;
-  box-shadow:
-    0 10px 30px -12px rgb(255 255 255 / 0.45),
-    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  background-color: #c6ff3d;
+  color: #0b0b0f;
+  box-shadow: 0 10px 30px -12px rgb(198 255 61 / 0.55);
 }
 
-/* Texto plateado: de blanco a gris, para los títulos grandes. */
+/* Títulos grandes: blancos. */
 @utility texto-plata {
-  background-image: linear-gradient(180deg, #ffffff 30%, #9f9fa8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #ffffff;
 }
 
-/* Rayos de luz art déco que salen desde arriba, para la portada. */
+/* Un brillo verde suave arriba, para la portada de cada barbería. */
 @utility rayos {
-  background-image:
-    radial-gradient(ellipse 70% 60% at 50% 0%, rgb(255 255 255 / 0.14), transparent 70%),
-    repeating-conic-gradient(from 180deg at 50% -10%, rgb(255 255 255 / 0.05) 0deg 0.6deg, transparent 0.6deg 7deg);
+  background-image: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(198 255 61 / 0.12), transparent 70%);
   mask-image: linear-gradient(to bottom, black 55%, transparent);
 }
 
-/* Los títulos usan Oswald: alta y fuerte, como letrero de barbería. */
-h1,
-h2 {
-  font-family: var(--font-titulo);
-  letter-spacing: 0.01em;
-}
-/* En las páginas de TurnosYa los títulos usan la letra de la marca (Anton). */
-h1.font-marca,
-h2.font-marca {
+/* Los títulos principales usan la letra gruesa de TurnosYa (Anton). */
+h1 {
   font-family: var(--font-anton), var(--font-inter), sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+h2 {
+  letter-spacing: 0.01em;
 }
 
 /* Los campos de formulario sobre el fondo oscuro. */
@@ -116,22 +102,22 @@ input:not([type="checkbox"]):focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: #ffffff;
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25);
+  border-color: #c6ff3d;
+  box-shadow: 0 0 0 3px rgb(198 255 61 / 0.25);
 }
 input[type="checkbox"] {
-  accent-color: #ffffff;
+  accent-color: #c6ff3d;
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #c6ff3d;
   outline-offset: 2px;
 }
 button:not(:disabled):active {
   transform: scale(0.98);
 }
 
-/* El cuadro donde estás llenando algo también se resalta (borde blanco y brillo). */
+/* El cuadro donde estás llenando algo también se resalta (borde verde y brillo). */
 .rounded-xl.border,
 .rounded-xl.border-2,
 .rounded-2xl.border {
@@ -140,16 +126,8 @@ button:not(:disabled):active {
 .rounded-xl.border:focus-within,
 .rounded-xl.border-2:focus-within,
 .rounded-2xl.border:focus-within {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18), 0 8px 30px rgb(255 255 255 / 0.06);
-}
-
-/* Todos los títulos principales con el brillo plateado. */
-h1 {
-  background-image: linear-gradient(180deg, #ffffff 30%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  border-color: #c6ff3d;
+  box-shadow: 0 0 0 3px rgb(198 255 61 / 0.18);
 }
 
 /*
@@ -163,36 +141,9 @@ h1 {
 }
 
 /*
-  Plan estándar: los detalles plateados pasan a dorado (botón principal,
-  títulos, bordes y el campo que se está llenando). Se activa con la clase
-  "dorado" en el <main> de las páginas de clientes (ver claseAspecto).
+  Plan estándar: la foto de fondo se oscurece más para que resalte el verde.
+  (Antes era dorado; ahora todas las barberías van con los colores de TurnosYa.)
 */
-.dorado {
-  --color-borde: rgb(201 164 92 / 0.35);
-}
-.dorado .boton-plata {
-  background-image: linear-gradient(180deg, #e2c690 0%, #c9a45c 100%);
-  color: #1d1b16;
-  box-shadow:
-    0 10px 30px -12px rgb(201 164 92 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.5);
-}
-.dorado h1,
-.dorado .texto-plata {
-  background-image: linear-gradient(180deg, #f1ddb0 20%, #c9a45c 100%);
-}
 .dorado .capa-foto {
-  background-image: linear-gradient(to bottom, rgb(35 36 40 / 0.55), rgb(35 36 40 / 0.78) 45%, rgb(35 36 40 / 0.95));
-}
-.dorado input:not([type="checkbox"]):focus,
-.dorado select:focus,
-.dorado textarea:focus,
-.dorado .rounded-xl.border:focus-within,
-.dorado .rounded-xl.border-2:focus-within,
-.dorado .rounded-2xl.border:focus-within {
-  border-color: #c9a45c;
-  box-shadow: 0 0 0 3px rgb(201 164 92 / 0.25);
-}
-.dorado input[type="checkbox"] {
-  accent-color: #c9a45c;
+  background-image: linear-gradient(to bottom, rgb(11 11 15 / 0.6), rgb(11 11 15 / 0.82) 45%, rgb(11 11 15 / 0.96));
 }

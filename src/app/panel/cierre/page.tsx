@@ -223,7 +223,7 @@ export default async function PaginaCierre({
         </p>
         <button
           disabled={!hayAlgo}
-          className="mt-3 w-full rounded-xl boton-plata px-4 py-3 font-semibold text-black disabled:opacity-40"
+          className="mt-3 w-full rounded-xl boton-plata px-4 py-3 font-semibold text-ty disabled:opacity-40"
         >
           Cerrar ventas ahora
         </button>
@@ -277,8 +277,8 @@ function Cifra({
   resaltar?: boolean;
 }) {
   return (
-    <div className={`rounded-xl p-3 ${resaltar ? "bg-white text-black" : "border border-borde"}`}>
-      <p className={`text-xs ${resaltar ? "text-black/60" : "text-suave"}`}>{titulo}</p>
+    <div className={`rounded-xl p-3 ${resaltar ? "bg-ya text-ty" : "border border-borde"}`}>
+      <p className={`text-xs ${resaltar ? "text-ty/60" : "text-suave"}`}>{titulo}</p>
       <p className="text-lg font-bold">{valor}</p>
       {detalle && <p className="text-xs text-suave">{detalle}</p>}
     </div>

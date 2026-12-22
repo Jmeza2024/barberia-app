@@ -83,7 +83,7 @@ export default async function PaginaCita({
     <main className={`${claseAspecto(barberia)} mx-auto max-w-md px-4 py-10`}>
       {barberia && <FondoBarberia barberia={barberia} />}
       {cita.estado === "confirmada" && (
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ya text-ty">
           <Check size={30} strokeWidth={3} />
         </span>
       )}

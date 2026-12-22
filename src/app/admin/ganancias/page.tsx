@@ -155,7 +155,7 @@ export default async function PaginaGanancias({ searchParams }: { searchParams: 
             Nota (opcional)
             <input name="nota" maxLength={200} placeholder="Ej. pagó la mitad" className={estiloCampo} />
           </label>
-          <button className="boton-plata rounded-xl py-3 font-semibold text-black sm:col-span-2">Guardar cobro</button>
+          <button className="boton-plata rounded-xl py-3 font-semibold text-ty sm:col-span-2">Guardar cobro</button>
         </FormConfirmar>
       </div>
 
