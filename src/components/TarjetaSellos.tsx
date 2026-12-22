@@ -34,6 +34,9 @@ export default function TarjetaSellos({ tarjeta, pequena }: { tarjeta: Tarjeta; 
           ? "¡Tienes un corte gratis!"
           : `Te faltan ${meta - tarjeta.sellos} para tu corte gratis`}
       </div>
+      <p className="mt-2 text-center text-[11px] text-suave">
+        El sello se pone cuando el barbero marca tu corte como atendido. Barba, cejas y otros extras no suman.
+      </p>
     </div>
   );
 }

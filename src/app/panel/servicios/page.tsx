@@ -19,6 +19,7 @@ type Servicio = {
   categoria: string;
   precio: number;
   duracion_min: number;
+  cuenta_sello: boolean;
   activo: boolean;
 };
 
@@ -44,6 +45,15 @@ function Campos({ servicio }: { servicio?: Servicio }) {
         <span className="text-xs text-suave">Minutos</span>
         <input name="duracion" type="number" min={5} max={480} step={5} required defaultValue={servicio?.duracion_min ?? 30} className={estiloCampo} />
       </label>
+      <label className="col-span-2 flex items-start gap-2 pt-1">
+        <input name="cuenta_sello" type="checkbox" defaultChecked={servicio?.cuenta_sello ?? true} className="mt-0.5 h-4 w-4" />
+        <span>
+          Suma sello en la tarjeta de cortes
+          <span className="block text-xs text-suave">
+            Déjalo solo en los cortes. La barba, las cejas o un lavado no suman y no salen gratis.
+          </span>
+        </span>
+      </label>
     </div>
   );
 }
@@ -57,7 +67,7 @@ export default async function PaginaServicios({
   const { supabase } = await exigirDueno();
   const { data: servicios } = await supabase
     .from("servicios")
-    .select("id, nombre, categoria, precio, duracion_min, activo")
+    .select("id, nombre, categoria, precio, duracion_min, cuenta_sello, activo")
     .order("activo", { ascending: false })
     .order("categoria")
     .order("precio")
@@ -76,7 +86,10 @@ export default async function PaginaServicios({
               className={`rounded-xl border border-borde bg-tarjeta p-4 ${s.activo ? "" : "opacity-60"}`}
             >
               <p className="mb-2 flex justify-between text-xs text-suave">
-                <span>{s.activo ? "Visible para clientes" : "Oculto"}</span>
+                <span>
+                  {s.activo ? "Visible para clientes" : "Oculto"}
+                  {s.cuenta_sello && <span className="ml-2 text-ya">· Suma sello</span>}
+                </span>
                 <span>{formatoPesos(s.precio)}</span>
               </p>
               <FormConfirmar pregunta="¿Seguro que quieres guardar los cambios del servicio?" action={guardarServicio.bind(null, s.id)} className="space-y-2">
