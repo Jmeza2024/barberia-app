@@ -21,7 +21,10 @@ function leerMonto(datos: FormData) {
 export async function cerrarVentas(datos: FormData) {
   const { supabase } = await exigirDueno();
   const desde = String(datos.get("desde") ?? "") || null;
-  const { data, error } = await supabase.rpc("cerrar_ventas", { p_desde: desde });
+  // El efectivo que el dueño contó en la caja (opcional), para ver si cuadra.
+  const textoContado = String(datos.get("contado") ?? "").replace(/\D/g, "");
+  const contado = textoContado ? Number(textoContado) : null;
+  const { data, error } = await supabase.rpc("cerrar_ventas", { p_desde: desde, p_contado: contado });
   if (error) conError(error.message);
   revalidatePath("/panel/cierre");
   revalidatePath("/panel/reportes");

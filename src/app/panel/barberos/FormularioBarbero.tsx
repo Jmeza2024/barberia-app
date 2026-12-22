@@ -53,7 +53,7 @@ export default function FormularioBarbero() {
         type="text"
         required
         minLength={8}
-        placeholder="Contraseña (mínimo 8)"
+        placeholder="Contraseña (8+, con mayúscula, minúscula y número)"
         className={estiloCampo}
       />
       <label className="block text-sm">

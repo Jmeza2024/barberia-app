@@ -23,7 +23,7 @@ import { mensajeCalificar, mensajeCambiada, mensajeCancelada, mensajePremio } fr
 import Estrellas from "@/components/Estrellas";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
 import { direccionSitio } from "@/lib/sitio";
-import { ajustarDuracion, cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
+import { ajustarDuracion, ajustarDuracionEscrita, cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
 import FormConfirmar from "@/components/FormConfirmar";
 import { colorAnticipo, nombreAnticipo, type EstadoAnticipo } from "@/lib/anticipo";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
@@ -77,6 +77,10 @@ export default async function PaginaCitaEquipo({
 
   const confirmada = cita.estado === "confirmada";
   const yaPaso = new Date(cita.inicio) < new Date();
+  // Lo que falta por cobrar al atenderlo: el precio menos el anticipo ya aprobado.
+  const precio = cita.servicios?.precio ?? 0;
+  const anticipoPagado = cita.anticipo_estado === "aprobado" ? Math.min(cita.anticipo ?? 0, precio) : 0;
+  const porCobrar = precio - anticipoPagado;
 
   // ¿Está eligiendo nueva hora? Solo si la cita sigue confirmada.
   const fechaNueva = confirmada && esFecha(parametros.fecha) ? parametros.fecha! : null;
@@ -172,6 +176,11 @@ export default async function PaginaCitaEquipo({
           <strong>{parametros.con ?? "otro cliente"}</strong>
           {parametros.a && !Number.isNaN(Date.parse(parametros.a)) ? ` (a las ${formatoHora(parametros.a)})` : ""}.
           Mueve esa cita primero o alarga menos tiempo.
+        </p>
+      )}
+      {parametros.error === "minutos" && (
+        <p className="mt-4 rounded-xl bg-red-950/60 p-4 text-sm text-red-200">
+          Escribe entre 1 y 240 minutos.
         </p>
       )}
       {parametros.error === "ocupada" && (
@@ -273,11 +282,44 @@ export default async function PaginaCitaEquipo({
 
       {/* Atender: solo citas confirmadas */}
       {confirmada && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <FormConfirmar pregunta="¿Seguro que quieres marcar esta cita como atendida?" action={marcarEstado.bind(null, cita.id, "atendida")}>
-            <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty">
-              ✓ Atendida
-            </button>
+        <div className="mt-4 flex flex-wrap items-start gap-2">
+          <FormConfirmar
+            pregunta="¿Seguro que quieres marcar esta cita como atendida?"
+            action={marcarEstado.bind(null, cita.id, "atendida")}
+            className="w-full rounded-xl border border-borde bg-tarjeta p-4 text-sm"
+          >
+            {cita.gratis ? (
+              <p className="text-suave">Corte gratis: no se cobra nada.</p>
+            ) : porCobrar === 0 ? (
+              <>
+                <input type="hidden" name="forma_pago" value="transferencia" />
+                <p className="text-suave">Ya pagó todo con el anticipo ({formatoPesos(anticipoPagado)}). No hay que cobrarle nada.</p>
+              </>
+            ) : (
+              <fieldset>
+                <legend className="font-semibold">
+                  ¿Cómo pagó {anticipoPagado > 0 ? `los ${formatoPesos(porCobrar)} que faltaban` : formatoPesos(porCobrar)}?
+                </legend>
+                {anticipoPagado > 0 && (
+                  <p className="mt-1 text-xs text-suave">Ya había pagado {formatoPesos(anticipoPagado)} de anticipo por transferencia.</p>
+                )}
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {[
+                    ["efectivo", "Efectivo"],
+                    ["transferencia", "Transferencia"],
+                    ["tarjeta", "Tarjeta"],
+                  ].map(([valor, nombre], i) => (
+                    <label key={valor} className="cursor-pointer">
+                      <input type="radio" name="forma_pago" value={valor} defaultChecked={i === 0} required className="peer sr-only" />
+                      <span className="block rounded-lg border border-borde py-2 text-center peer-checked:border-ya peer-checked:bg-ya peer-checked:font-semibold peer-checked:text-ty">
+                        {nombre}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <button className="mt-3 w-full rounded-xl boton-plata px-4 py-3 font-semibold text-ty">✓ Atendida</button>
           </FormConfirmar>
           {yaPaso && (
             <FormConfirmar pregunta="¿Seguro que el cliente no vino?" action={marcarEstado.bind(null, cita.id, "no_vino")}>
@@ -348,6 +390,25 @@ export default async function PaginaCitaEquipo({
               </FormConfirmar>
             ))}
           </div>
+          {/* O los minutos exactos */}
+          <FormConfirmar
+            pregunta="¿Seguro que quieres alargar la cita esos minutos?"
+            action={ajustarDuracionEscrita.bind(null, cita.id)}
+            className="mt-2 flex gap-2"
+          >
+            <input
+              name="minutos"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={240}
+              required
+              placeholder="Otros minutos, ej. 10"
+              aria-label="Minutos para alargar la cita"
+              className="min-w-0 flex-1 rounded-lg border border-borde bg-transparent p-2 text-sm"
+            />
+            <button className="rounded-lg border border-borde px-4 py-2 text-sm font-semibold">Alargar</button>
+          </FormConfirmar>
         </div>
       )}
 

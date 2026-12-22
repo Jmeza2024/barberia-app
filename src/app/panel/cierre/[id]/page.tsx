@@ -14,6 +14,7 @@ import {
   periodoDelCierre,
 } from "@/lib/cierres";
 import { marcarPagado } from "../acciones";
+import CuadreCaja from "@/components/CuadreCaja";
 
 export default async function PaginaUnCierre({
   params,
@@ -59,11 +60,20 @@ export default async function PaginaUnCierre({
       {error && <p className="mt-4 rounded-xl bg-red-950/60 p-4 text-sm text-red-200">{error}</p>}
 
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Cifra titulo="Total vendido" valor={formatoPesos(cierre.total)} detalle={`${cierre.cortes} corte(s)`} />
+        <Cifra titulo="Total vendido" valor={formatoPesos(cierre.total)} detalle={`${cierre.cortes} servicio(s)`} />
         <Cifra titulo="Comisiones" valor={formatoPesos(cierre.comisiones)} />
         <Cifra titulo="Gastos" valor={formatoPesos(cierre.gastos)} />
         <Cifra titulo="Ganancia" valor={formatoPesos(cierre.ganancia)} resaltar />
       </div>
+
+      <CuadreCaja
+        efectivo={cierre.efectivo}
+        transferencia={cierre.transferencia}
+        tarjeta={cierre.tarjeta}
+        vales={cierre.vales}
+        gastos={cierre.gastos}
+        contado={cierre.efectivo_contado}
+      />
 
       <h2 className="mt-6 font-semibold">Pago a cada barbero</h2>
       <ul className="mt-2 space-y-2">
@@ -74,7 +84,7 @@ export default async function PaginaUnCierre({
               <p className="text-base font-bold">{formatoPesos(l.a_pagar)}</p>
             </div>
             <p className="text-suave">
-              {l.cortes} corte(s) · servicios {formatoPesos(l.servicios)} · comisión {l.porcentaje}% ={" "}
+              {l.cortes} servicio(s) · {formatoPesos(l.servicios)} · comisión {l.porcentaje}% ={" "}
               {formatoPesos(l.comision)}
               {l.vales > 0 && ` · vales −${formatoPesos(l.vales)}`}
             </p>

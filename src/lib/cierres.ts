@@ -32,10 +32,14 @@ export type Cierre = {
   vales: number;
   gastos: number;
   ganancia: number;
+  efectivo: number;
+  transferencia: number;
+  tarjeta: number;
+  efectivo_contado: number | null;
 };
 
 export const columnasCierre =
-  "id, desde, hasta, cortes, servicios, productos, total, comisiones, vales, gastos, ganancia";
+  "id, desde, hasta, cortes, servicios, productos, total, comisiones, vales, gastos, ganancia, efectivo, transferencia, tarjeta, efectivo_contado";
 
 // Postgres manda los números como texto: los paso a número.
 export function aNumeros<T extends Record<string, unknown>>(fila: T, campos: (keyof T)[]): T {
@@ -45,7 +49,11 @@ export function aNumeros<T extends Record<string, unknown>>(fila: T, campos: (ke
 }
 
 export function leerCierre(fila: Record<string, unknown>): Cierre {
-  return aNumeros(fila as Cierre, [
+  const contado = fila.efectivo_contado;
+  const cierre = aNumeros(fila as Cierre, [
+    "efectivo",
+    "transferencia",
+    "tarjeta",
     "cortes",
     "servicios",
     "productos",
@@ -55,6 +63,7 @@ export function leerCierre(fila: Record<string, unknown>): Cierre {
     "gastos",
     "ganancia",
   ]);
+  return { ...cierre, efectivo_contado: contado == null ? null : Number(contado) };
 }
 
 export function leerLiquidacion(fila: Record<string, unknown>): Liquidacion {
@@ -107,7 +116,7 @@ export function liquidacionEnTexto(cierre: Pick<Cierre, "desde" | "hasta">, l: L
     `*Liquidación de ${l.nombre}*`,
     periodoDelCierre(cierre),
     "",
-    `Cortes: ${l.cortes}`,
+    `Servicios atendidos: ${l.cortes}`,
     `Servicios: ${formatoPesos(l.servicios)}`,
     `Comisión ${l.porcentaje}%: ${formatoPesos(l.comision)}`,
   ];
@@ -122,12 +131,15 @@ export function cierreEnTexto(c: Cierre, liquidaciones: Liquidacion[]) {
     `*Cierre de caja*`,
     periodoDelCierre(c),
     "",
-    `Cortes: ${c.cortes}`,
+    `Servicios atendidos: ${c.cortes}`,
     `Total vendido: ${formatoPesos(c.total)}`,
+    `Efectivo ${formatoPesos(c.efectivo)} · Transferencia ${formatoPesos(c.transferencia)} · Tarjeta ${formatoPesos(c.tarjeta)}`,
+    `Efectivo que debía haber en caja: ${formatoPesos(c.efectivo - c.vales - c.gastos)}`,
+    ...(c.efectivo_contado != null ? [`Efectivo contado: ${formatoPesos(c.efectivo_contado)}`] : []),
     `Comisiones: ${formatoPesos(c.comisiones)}`,
     `Gastos: ${formatoPesos(c.gastos)}`,
     `*Ganancia: ${formatoPesos(c.ganancia)}*`,
     "",
-    ...liquidaciones.map((l) => `${l.nombre}: ${l.cortes} cortes, le toca ${formatoPesos(l.a_pagar)}`),
+    ...liquidaciones.map((l) => `${l.nombre}: ${l.cortes} servicios, le toca ${formatoPesos(l.a_pagar)}`),
   ].join("\n");
 }

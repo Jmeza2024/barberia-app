@@ -45,7 +45,7 @@ export default function FormularioBarberia({ sitio }: { sitio: string }) {
       <h2 className="pt-2 text-base font-semibold">El dueño</h2>
       <input name="dueno" required placeholder="Nombre del dueño" defaultValue={v.dueno} className={estiloCampo} />
       <input name="correo" type="email" required placeholder="Correo para entrar" defaultValue={v.correo} className={estiloCampo} />
-      <input name="contrasena" type="text" required minLength={8} placeholder="Contraseña (mínimo 8)" className={estiloCampo} />
+      <input name="contrasena" type="text" required minLength={8} placeholder="Contraseña (8+, con mayúscula, minúscula y número)" className={estiloCampo} />
 
       <button disabled={cargando} className="boton-plata w-full rounded-xl py-3 font-semibold text-ty disabled:opacity-50">
         {cargando ? "Creando…" : "Crear barbería"}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { exigirDueno } from "@/lib/sesion";
 import { formatoFechaLarga, formatoHora, formatoPesos, hoyEnBogota } from "@/lib/formato";
 import { columnasCierre, leerCierre, leerPendiente } from "@/lib/cierres";
+import CuadreCaja from "@/components/CuadreCaja";
 import { agregarGasto, agregarVale, borrarGasto, borrarVale, cerrarVentas } from "./acciones";
 
 const estiloCampo = "rounded-lg border border-borde bg-transparent p-2 text-sm";
@@ -38,7 +39,15 @@ export default async function PaginaCierre({
       : `${hoy.slice(0, 8)}01`
     : null;
 
-  const [barberos, { data: vales }, { data: gastos }, { data: equipo }, { data: sinPagar }] = await Promise.all([
+  const [
+    barberos,
+    { data: vales },
+    { data: gastos },
+    { data: equipo },
+    { data: sinPagar },
+    { data: pagos },
+    { data: masVieja },
+  ] = await Promise.all([
     leerPendiente(supabase, desde),
     supabase
       .from("vales")
@@ -49,7 +58,14 @@ export default async function PaginaCierre({
     supabase.from("gastos").select("id, concepto, monto, creado_en").is("cierre_id", null).order("creado_en").returns<Gasto[]>(),
     supabase.from("estilistas").select("id, nombre").eq("activo", true).order("nombre"),
     supabase.from("cierre_barberos").select("cierre_id").is("pagado_en", null).gt("a_pagar", 0),
+    supabase.rpc("pagos_pendientes", { p_desde: desde }),
+    // La venta sin cerrar más vieja, para avisar si las cuentas se están acumulando.
+    supabase.from("ventas").select("fecha_hora").is("cierre_id", null).order("fecha_hora").limit(1).maybeSingle(),
   ]);
+  const pago = ((pagos as Record<string, unknown>[] | null)?.[0] ?? {}) as Record<string, unknown>;
+  const diasSinCerrar = masVieja
+    ? Math.floor((Date.now() - Date.parse(masVieja.fecha_hora)) / 86_400_000)
+    : 0;
 
   const total = barberos.reduce((s, b) => s + b.total, 0);
   const comisiones = barberos.reduce((s, b) => s + b.comision, 0);
@@ -72,6 +88,13 @@ export default async function PaginaCierre({
           : `Ventas desde el último cierre, el ${formatoFechaLarga(cierres[0].hasta).toLowerCase()} a las ${formatoHora(cierres[0].hasta)}`}
       </p>
 
+      {diasSinCerrar >= 7 && (
+        <p className="mt-4 rounded-xl border border-amber-500/40 bg-amber-950/40 p-4 text-sm text-amber-100">
+          Hay ventas de hace {diasSinCerrar} días sin cerrar. Lo ideal es cerrar una vez por semana, el día que les
+          pagas a los barberos: así cada cierre es corto y fácil de revisar.
+        </p>
+      )}
+
       {parametros.error && (
         <p className="mt-4 rounded-xl bg-red-950/60 p-4 text-sm text-red-200">{parametros.error}</p>
       )}
@@ -89,11 +112,19 @@ export default async function PaginaCierre({
 
       {/* Los números grandes */}
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Cifra titulo="Total vendido" valor={formatoPesos(total)} detalle={`${cortes} corte(s)`} />
+        <Cifra titulo="Total vendido" valor={formatoPesos(total)} detalle={`${cortes} servicio(s)`} />
         <Cifra titulo="Comisiones" valor={formatoPesos(comisiones)} />
         <Cifra titulo="Gastos" valor={formatoPesos(totalGastos)} />
         <Cifra titulo="Ganancia" valor={formatoPesos(ganancia)} resaltar />
       </div>
+
+      <CuadreCaja
+        efectivo={Number(pago.efectivo ?? 0)}
+        transferencia={Number(pago.transferencia ?? 0)}
+        tarjeta={Number(pago.tarjeta ?? 0)}
+        vales={totalVales}
+        gastos={totalGastos}
+      />
 
       {/* Cada barbero */}
       <h2 className="mt-6 font-semibold">Lo que le toca a cada barbero</h2>
@@ -105,7 +136,7 @@ export default async function PaginaCierre({
               <p className="text-base font-bold">{formatoPesos(b.a_pagar)}</p>
             </div>
             <p className="text-suave">
-              {b.cortes} corte(s) · servicios {formatoPesos(b.servicios)} · comisión {b.porcentaje}% ={" "}
+              {b.cortes} servicio(s) · {formatoPesos(b.servicios)} · comisión {b.porcentaje}% ={" "}
               {formatoPesos(b.comision)}
               {b.vales > 0 && ` · vales −${formatoPesos(b.vales)}`}
             </p>
@@ -221,6 +252,19 @@ export default async function PaginaCierre({
           Guarda lo de arriba como un cierre. Las ventas, vales y gastos quedan fijos para que nadie mueva las
           cuentas. Después le marcas a cada barbero cuando le pagues.
         </p>
+        <label className="mt-3 block text-sm">
+          Efectivo que contaste en la caja (opcional)
+          <input
+            name="contado"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={50}
+            placeholder={`Debe haber ${formatoPesos(Number(pago.efectivo ?? 0) - totalVales - totalGastos)}`}
+            className={`${estiloCampo} mt-1 w-full`}
+          />
+        </label>
+        <p className="mt-1 text-xs text-suave">Si lo escribes, el cierre te dice si la caja cuadra, sobra o falta plata.</p>
         <button
           disabled={!hayAlgo}
           className="mt-3 w-full rounded-xl boton-plata px-4 py-3 font-semibold text-ty disabled:opacity-40"
@@ -244,7 +288,7 @@ export default async function PaginaCierre({
                   <span>
                     <span className="block font-semibold">{formatoFechaLarga(c.hasta)}</span>
                     <span className="text-suave">
-                      {c.cortes} corte(s) · vendido {formatoPesos(c.total)}
+                      {c.cortes} servicio(s) · vendido {formatoPesos(c.total)}
                     </span>
                   </span>
                   <span className="text-right">

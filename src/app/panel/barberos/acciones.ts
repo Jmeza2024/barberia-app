@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirDueno } from "@/lib/sesion";
 import { crearClienteAdmin, FALTA_LLAVE } from "@/lib/supabase/admin";
+import { problemaConClave } from "@/lib/claves";
 
 export type EstadoFormulario = {
   error: string | null;
@@ -36,7 +37,8 @@ export async function crearBarbero(
   });
 
   if (nombre.length < 2) return fallo("Escribe el nombre del barbero");
-  if (contrasena.length < 8) return fallo("La contraseña debe tener al menos 8 caracteres");
+  const malaClave = problemaConClave(contrasena);
+  if (malaClave) return fallo(malaClave);
   if (!(comision >= 0 && comision <= 100)) return fallo("La comisión debe estar entre 0 y 100");
 
   // 1. Crear el usuario. Esto necesita la llave maestra (cliente admin).
@@ -151,4 +153,22 @@ export async function borrarBarbero(id: string) {
       ? `${barbero.nombre} fue borrado, pero su cuenta sigue activa. ${FALTA_LLAVE}`
       : `${barbero.nombre} fue borrado`,
   );
+}
+
+// Cambia la contraseña de un barbero de esta barbería, por si la olvidó.
+// La lectura pasa por las reglas RLS: un dueño solo encuentra a sus barberos.
+export async function cambiarClaveBarbero(id: string, datos: FormData) {
+  const { supabase } = await exigirDueno();
+  const clave = String(datos.get("clave") ?? "");
+  const mala = problemaConClave(clave);
+  if (mala) volver(mala);
+
+  const { data: barbero } = await supabase.from("estilistas").select("nombre, usuario_id").eq("id", id).maybeSingle();
+  if (!barbero?.usuario_id) volver("Ese barbero no tiene cuenta para entrar");
+
+  const admin = crearClienteAdmin();
+  if (!admin) volver(FALTA_LLAVE);
+  const { error } = await admin.auth.admin.updateUserById(barbero.usuario_id, { password: clave });
+  if (error) volver(`No se pudo cambiar la contraseña: ${error.message}`);
+  volver(`Contraseña de ${barbero.nombre} cambiada. Mándale la nueva.`);
 }

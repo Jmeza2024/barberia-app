@@ -1,13 +1,12 @@
 // Página /panel/reportes: solo el dueño. Cuánto vendió cada barbero en un
-// día, una semana, un mes o unas fechas a mano; su comisión y lo que queda
-// para el negocio. El dueño puede cambiar el % aquí mismo.
-import FormConfirmar from "@/components/FormConfirmar";
+// día, una semana, un mes o unas fechas a mano; cómo entró la plata
+// (efectivo, transferencia, tarjeta), comisiones, gastos y la ganancia.
+// El % de comisión se cambia en Barberos, no aquí, para no tocarlo por error.
 import Link from "next/link";
 import { exigirDueno } from "@/lib/sesion";
 import { enlaceCompartirWhatsApp, formatoPesos, partesDeFecha } from "@/lib/formato";
 import { leerPeriodo, parametrosDe, type TipoPeriodo } from "@/lib/periodos";
-import { armarReporte, reporteEnTexto } from "@/lib/reportes";
-import { cambiarPorcentaje } from "./acciones";
+import { armarReporte, reporteEnTexto, variacion } from "@/lib/reportes";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
 
 const pestanas: { tipo: TipoPeriodo; nombre: string }[] = [
@@ -18,6 +17,7 @@ const pestanas: { tipo: TipoPeriodo; nombre: string }[] = [
 ];
 const estiloBoton = "rounded-lg border border-borde px-3 py-2";
 const estiloCampo = "rounded-lg border border-borde bg-transparent p-2";
+const fila = "flex items-baseline justify-between gap-2 py-1.5";
 
 export default async function PaginaReportes({
   searchParams,
@@ -28,6 +28,8 @@ export default async function PaginaReportes({
   const periodo = leerPeriodo(await searchParams);
   const reporte = await armarReporte(supabase, periodo);
   const t = reporte.totales;
+  const x = reporte.extra;
+  const cambio = reporte.comparacion ? variacion(t.total, reporte.comparacion.total) : null;
   const maximoDia = Math.max(...reporte.dias.map((d) => d.total), 1);
 
   return (
@@ -85,11 +87,54 @@ export default async function PaginaReportes({
 
       {/* Los números grandes */}
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Cifra titulo="Total vendido" valor={formatoPesos(t.total)} />
-        <Cifra titulo="Cortes" valor={String(t.cortes)} />
+        <Cifra
+          titulo="Total vendido"
+          valor={formatoPesos(t.total)}
+          detalle={cambio ? `${cambio} frente a ${reporte.comparacion!.titulo}` : `${t.cortes} servicio(s)`}
+        />
         <Cifra titulo="Comisiones" valor={formatoPesos(t.comision)} />
-        <Cifra titulo="Para el negocio" valor={formatoPesos(t.negocio)} resaltar />
+        <Cifra titulo="Gastos" valor={formatoPesos(x.gastos)} />
+        <Cifra titulo="Ganancia" valor={formatoPesos(reporte.ganancia)} resaltar />
       </div>
+
+      {/* Cómo entró la plata y las cuentas paso a paso */}
+      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+          <h2 className="font-semibold">Cómo entró la plata</h2>
+          <div className="mt-2 divide-y divide-borde">
+            <p className={fila}><span>Efectivo</span><strong>{formatoPesos(x.efectivo)}</strong></p>
+            <p className={fila}><span>Transferencia (incluye anticipos)</span><strong>{formatoPesos(x.transferencia)}</strong></p>
+            <p className={fila}><span>Tarjeta</span><strong>{formatoPesos(x.tarjeta)}</strong></p>
+          </div>
+        </div>
+        <div className="rounded-xl border border-borde bg-tarjeta p-4 text-sm">
+          <h2 className="font-semibold">Las cuentas</h2>
+          <div className="mt-2 divide-y divide-borde">
+            <p className={fila}><span>Total vendido</span><span>{formatoPesos(t.total)}</span></p>
+            <p className={fila}><span>− Comisiones de barberos</span><span>{formatoPesos(t.comision)}</span></p>
+            <p className={fila}><span>− Gastos del negocio</span><span>{formatoPesos(x.gastos)}</span></p>
+            <p className={fila}><strong>= Ganancia</strong><strong>{formatoPesos(reporte.ganancia)}</strong></p>
+          </div>
+          {x.vales > 0 && (
+            <p className="mt-2 text-xs text-suave">
+              Vales entregados: {formatoPesos(x.vales)}. No cambian la ganancia: se descuentan del pago del barbero.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Citas que no dejaron plata */}
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+        <Pequena titulo="No vinieron" valor={x.no_vino} />
+        <Pequena titulo="Canceladas" valor={x.canceladas} />
+        <Pequena titulo="Cortes gratis" valor={x.gratis} />
+      </div>
+      {x.anticipos_quedados > 0 && (
+        <p className="mt-2 text-xs text-suave">
+          Anticipos de citas que no vinieron o cancelaron: {formatoPesos(x.anticipos_quedados)}. Esa plata entró por
+          transferencia y no está sumada en el total vendido.
+        </p>
+      )}
       {PRODUCTOS_ACTIVOS && (
         <p className="mt-2 text-xs text-suave">
           Servicios {formatoPesos(t.servicios)} · Productos {formatoPesos(t.productos)}. La comisión se
@@ -107,32 +152,16 @@ export default async function PaginaReportes({
               <p className="font-semibold">{formatoPesos(b.total)}</p>
             </div>
             <p className="text-sm text-suave">
-              {b.cortes} corte(s) · servicios {formatoPesos(b.servicios)}
+              {b.cortes} servicio(s) · {formatoPesos(b.servicios)}
               {PRODUCTOS_ACTIVOS && ` · productos ${formatoPesos(b.productos)}`}
             </p>
-            <FormConfirmar pregunta="¿Seguro que quieres cambiar la comisión?"
-              action={cambiarPorcentaje.bind(null, b.id)}
-              className="mt-3 flex flex-wrap items-center gap-2 text-sm"
-            >
-              <label htmlFor={`porcentaje-${b.id}`}>Comisión</label>
-              <input
-                id={`porcentaje-${b.id}`}
-                name="porcentaje"
-                type="number"
-                min={0}
-                max={100}
-                step="0.5"
-                defaultValue={b.porcentaje}
-                className={`${estiloCampo} w-20`}
-              />
-              <span>%</span>
-              <button className={estiloBoton}>Recalcular</button>
-              <span className="ml-auto">
-                = <strong>{formatoPesos(b.comision)}</strong>
-              </span>
-            </FormConfirmar>
-            <p className="mt-2 text-sm">
-              Para el negocio: <strong>{formatoPesos(b.negocio)}</strong>
+            <p className="mt-2 flex justify-between text-sm">
+              <span>Comisión {b.porcentaje}%</span>
+              <strong>{formatoPesos(b.comision)}</strong>
+            </p>
+            <p className="mt-1 flex justify-between text-sm">
+              <span>Para el negocio</span>
+              <strong>{formatoPesos(b.negocio)}</strong>
             </p>
           </li>
         ))}
@@ -158,7 +187,7 @@ export default async function PaginaReportes({
                   </span>
                   <span className="text-right">
                     {formatoPesos(d.total)}
-                    <span className="block text-xs text-suave">{d.cortes} corte(s)</span>
+                    <span className="block text-xs text-suave">{d.cortes} servicio(s)</span>
                   </span>
                 </li>
               );
@@ -180,14 +209,33 @@ export default async function PaginaReportes({
         </a>
       </div>
       <p className="mt-3 text-xs text-suave">
-        Aquí la comisión usa el % que tiene hoy cada barbero. Para pagarles y dejar las cuentas fijas, usa el
-        Cierre de caja.
+        Aquí la comisión usa el % que tiene hoy cada barbero (se cambia en Barberos). Para pagarles y dejar las
+        cuentas fijas, usa el Cierre de caja.
       </p>
     </section>
   );
 }
 
-function Cifra({ titulo, valor, resaltar }: { titulo: string; valor: string; resaltar?: boolean }) {
+function Pequena({ titulo, valor }: { titulo: string; valor: number }) {
+  return (
+    <div className="rounded-xl border border-borde p-2">
+      <p className="text-lg font-bold">{valor}</p>
+      <p className="text-xs text-suave">{titulo}</p>
+    </div>
+  );
+}
+
+function Cifra({
+  titulo,
+  valor,
+  detalle,
+  resaltar,
+}: {
+  titulo: string;
+  valor: string;
+  detalle?: string;
+  resaltar?: boolean;
+}) {
   return (
     <div
       className={`rounded-xl p-3 ${
@@ -196,8 +244,9 @@ function Cifra({ titulo, valor, resaltar }: { titulo: string; valor: string; res
           : "border border-borde"
       }`}
     >
-      <p className="text-xs text-suave">{titulo}</p>
+      <p className={`text-xs ${resaltar ? "text-ty/60" : "text-suave"}`}>{titulo}</p>
       <p className="text-lg font-bold">{valor}</p>
+      {detalle && <p className={`text-xs ${resaltar ? "text-ty/60" : "text-suave"}`}>{detalle}</p>}
     </div>
   );
 }
