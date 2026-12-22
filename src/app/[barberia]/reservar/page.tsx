@@ -26,7 +26,7 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
       .eq("barberia_id", barberia.id)
       .order("nombre"),
     supabase.from("estilista_servicios").select("estilista_id, servicio_id").eq("barberia_id", barberia.id),
-    supabase.from("negocio").select("dias_para_reservar, anticipo_activo, anticipo_valor, anticipo_cuenta").eq("barberia_id", barberia.id).single(),
+    supabase.from("negocio").select("nombre, dias_para_reservar, anticipo_activo, anticipo_valor, anticipo_cuenta").eq("barberia_id", barberia.id).single(),
   ]);
 
   return (
@@ -42,6 +42,7 @@ export default async function PaginaReservar({ params }: { params: Promise<{ bar
         anticipo={negocio.data?.anticipo_activo ? negocio.data.anticipo_valor : null}
         dorado={aspectoDe(barberia).dorado}
         slug={barberia.slug}
+        nombreBarberia={negocio.data?.nombre ?? barberia.slug}
       />
     </main>
   );

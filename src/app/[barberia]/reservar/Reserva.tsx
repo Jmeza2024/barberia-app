@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronLeft, Scissors, User } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, Scissors, User } from "lucide-react";
 import { crearClienteNavegador } from "@/lib/supabase/client";
 import {
   formatoFechaLarga,
@@ -17,6 +17,9 @@ import {
 } from "@/lib/formato";
 import IconoServicio from "@/components/IconoServicio";
 import { MINUTOS_PARA_PAGAR } from "@/lib/anticipo";
+import { datosGuardados, guardarCita, guardarDatos } from "@/lib/misCortes";
+
+const PASOS = ["Servicio", "Barbero", "Día y hora", "Tus datos"];
 
 type Servicio = {
   id: string;
@@ -41,12 +44,14 @@ type Props = {
   dorado: boolean;
   // La dirección de la barbería, para el enlace a su política de datos.
   slug: string;
+  // El nombre de la barbería, para mostrarlo en "Mis cortes".
+  nombreBarberia: string;
 };
 
 // "cualquiera" = todavía no ha elegido barbero (en el paso 2 siempre elige uno).
 const CUALQUIERA = "cualquiera";
 
-export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, dorado, slug }: Props) {
+export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, dorado, slug, nombreBarberia }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => crearClienteNavegador(), []);
 
@@ -101,6 +106,15 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
     };
   }, [paso, servicio, estilistaId, fecha, supabase]);
 
+  // Si ya reservó antes en este celular, le llenamos nombre y teléfono.
+  useEffect(() => {
+    const d = datosGuardados();
+    if (d) {
+      setNombre((n) => n || d.nombre);
+      setTelefono((t) => t || d.telefono);
+    }
+  }, []);
+
   async function confirmar() {
     if (!servicio || !hora) return;
     setEnviando(true);
@@ -122,6 +136,9 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
       setEnviando(false);
       return;
     }
+    // El celular recuerda sus datos y la cita para la página "Mis cortes".
+    guardarDatos({ nombre: nombre.trim(), telefono: telefono.trim() });
+    guardarCita({ codigo: String(codigo), slug, barberia: nombreBarberia, inicio: hora });
     router.push(`/cita/${codigo}`);
   }
 
@@ -132,7 +149,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
 
   return (
     <div className="mt-4">
-      {/* Barra de progreso: 4 rayitas, se llenan a medida que avanza. */}
+      {/* Los 4 pasos con número y nombre. Se puede tocar uno ya hecho para volver. */}
       <div className="flex items-center justify-between text-sm text-suave">
         <span>Paso {paso} de 4</span>
         {paso > 1 && (
@@ -142,11 +159,39 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
           </button>
         )}
       </div>
-      <div className="mt-2 grid grid-cols-4 gap-1.5">
-        {[1, 2, 3, 4].map((n) => (
-          <span key={n} className={`h-1 rounded-full ${n <= paso ? "bg-white" : "bg-borde"}`} />
-        ))}
-      </div>
+      <ol className="mt-3 grid grid-cols-4 gap-1">
+        {PASOS.map((nombre, i) => {
+          const n = i + 1;
+          const hecho = n < paso;
+          const actual = n === paso;
+          return (
+            <li key={nombre}>
+              <button
+                type="button"
+                disabled={!hecho}
+                onClick={() => setPaso(n)}
+                className="flex w-full flex-col items-center gap-1 text-center disabled:cursor-default"
+                aria-current={actual ? "step" : undefined}
+              >
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-sm font-semibold transition-colors ${
+                    actual
+                      ? "border-white bg-white text-black"
+                      : hecho
+                        ? "border-white/70 text-white"
+                        : "border-borde text-suave"
+                  }`}
+                >
+                  {hecho ? <Check size={15} /> : n}
+                </span>
+                <span className={`text-[11px] leading-tight ${actual ? "font-semibold text-texto" : "text-suave"}`}>
+                  {nombre}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
 
       {error && (
         <p className="mt-4 rounded-lg bg-red-950/60 p-3 text-sm text-red-200">{error}</p>
@@ -244,7 +289,11 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
 
           <div className="mt-4">
             {cargandoHoras ? (
-              <p className="text-sm text-suave">Buscando horas libres…</p>
+              <div className="grid animate-pulse grid-cols-3 gap-2" aria-label="Buscando horas libres">
+                {Array.from({ length: 9 }, (_, i) => (
+                  <span key={i} className="h-11 rounded-lg border border-borde bg-tarjeta" />
+                ))}
+              </div>
             ) : horas.length === 0 ? (
               <p className="text-sm text-suave">No hay horas libres este día. Prueba otro.</p>
             ) : (
