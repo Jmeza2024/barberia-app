@@ -64,11 +64,7 @@ export default async function Directorio() {
           )}
         </section>
 
-        <div className="relative mt-7">
-          <Cercanas barberias={barberias} />
-        </div>
-
-        <section className="mt-10 md:mt-14">
+        <section className="relative mt-8">
           <h2 className="font-marca text-3xl tracking-wide uppercase md:text-4xl">¿En qué barrio estás?</h2>
           <div className="mt-4">
             {barrios.length === 0 ? (
@@ -78,6 +74,10 @@ export default async function Directorio() {
             )}
           </div>
         </section>
+
+        <div className="relative mt-10 md:mt-14">
+          <Cercanas barberias={barberias} />
+        </div>
 
         <section className="mt-12">
           <h2 className="font-marca text-3xl tracking-wide uppercase md:text-4xl">Cómo funciona</h2>
