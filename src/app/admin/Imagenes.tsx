@@ -1,5 +1,7 @@
-// El logo y la foto de fondo de una barbería con plan personalizado:
-// se ven en pequeño y se pueden subir, cambiar o quitar.
+// El logo y la foto de fondo de una barbería: se ven en pequeño y se pueden
+// subir, cambiar o quitar. El logo se puede subir en cualquier plan (sale en el
+// directorio de TurnosYa); en su propia página solo se ve con el plan
+// personalizado. La foto de fondo es solo del plan personalizado.
 /* eslint-disable @next/next/no-img-element -- miniaturas de imágenes de Supabase */
 import { quitarImagen, subirImagen } from "./acciones";
 import FormConfirmar from "@/components/FormConfirmar";
@@ -16,7 +18,9 @@ function Imagen({ id, tipo, url }: { id: string; tipo: "logo" | "fondo"; url: st
           className={`mt-2 rounded-md bg-black ${tipo === "logo" ? "h-20 w-20 object-contain" : "h-20 w-full object-cover"}`}
         />
       ) : (
-        <p className="mt-2 text-xs text-suave">Sin {tipo === "logo" ? "logo" : "foto"}: se ve el diseño normal.</p>
+        <p className="mt-2 text-xs text-suave">
+          {tipo === "logo" ? "Sin logo: en el directorio sale la inicial." : "Sin foto: se ve el diseño normal."}
+        </p>
       )}
       <FormConfirmar
         action={subirImagen.bind(null, id, tipo)}
@@ -45,13 +49,30 @@ function Imagen({ id, tipo, url }: { id: string; tipo: "logo" | "fondo"; url: st
   );
 }
 
-export default function Imagenes({ id, logo, fondo }: { id: string; logo: string | null; fondo: string | null }) {
+export default function Imagenes({
+  id,
+  logo,
+  fondo,
+  personalizado,
+}: {
+  id: string;
+  logo: string | null;
+  fondo: string | null;
+  personalizado: boolean;
+}) {
   return (
     <div className="mt-3">
-      <p className="text-xs text-suave">PNG, JPG o WEBP de hasta 4 MB. El logo se ve mejor con fondo transparente (PNG).</p>
+      <p className="text-xs text-suave">PNG, JPG o WEBP de hasta 4 MB. El logo se ve mejor cuadrado y con fondo transparente (PNG).</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         <Imagen id={id} tipo="logo" url={logo} />
-        <Imagen id={id} tipo="fondo" url={fondo} />
+        {personalizado ? (
+          <Imagen id={id} tipo="fondo" url={fondo} />
+        ) : (
+          <p className="rounded-lg border border-borde p-3 text-xs text-suave">
+            Plan estándar: el logo sale en el directorio de TurnosYa, pero su página se ve con el diseño normal. El logo
+            en su página y la foto de fondo son del plan personalizado.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -8,6 +8,8 @@ import { cambiarActiva, cambiarPlan } from "./acciones";
 import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
 import Ubicacion from "./Ubicacion";
+import LogoBarberia from "@/components/turnosya/LogoBarberia";
+import { BARBERIA_PRINCIPAL, INTEGRADO } from "@/lib/barberia";
 import EnlaceCitas from "./EnlaceCitas";
 import { headers } from "next/headers";
 import { direccionSitio } from "@/lib/sitio";
@@ -83,12 +85,18 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
             className={`rounded-xl border-2 p-4 text-sm ${b.activa ? "border-white/70 bg-black/30" : "border-red-500/60 bg-red-950/20"}`}
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="text-base font-semibold">{b.nombre ?? b.slug}</p>
-                <a href={`/${b.slug}`} target="_blank" className="inline-flex items-center gap-1 text-xs text-suave underline">
-                  /{b.slug}
-                  <ExternalLink size={12} />
-                </a>
+              <div className="flex items-center gap-3">
+                <LogoBarberia
+                  logo={marcaDe.get(b.id)?.logo_url ?? (b.slug === BARBERIA_PRINCIPAL ? INTEGRADO : null)}
+                  nombre={b.nombre ?? b.slug}
+                />
+                <div>
+                  <p className="text-base font-semibold">{b.nombre ?? b.slug}</p>
+                  <a href={`/${b.slug}`} target="_blank" className="inline-flex items-center gap-1 text-xs text-suave underline">
+                    /{b.slug}
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
               </div>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${b.activa ? "bg-emerald-950/60 text-emerald-200" : "bg-red-950/60 text-red-200"}`}
@@ -142,11 +150,12 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
               longitud={marcaDe.get(b.id)?.longitud ?? null}
               barrios={barrios ?? []}
             />
-            {b.plan === "personalizado" ? (
-              <Imagenes id={b.id} logo={marcaDe.get(b.id)?.logo_url ?? null} fondo={marcaDe.get(b.id)?.fondo_url ?? null} />
-            ) : (
-              <p className="mt-3 text-xs text-suave">Plan estándar: se ve con el diseño normal, sin logo ni foto.</p>
-            )}
+            <Imagenes
+              id={b.id}
+              logo={marcaDe.get(b.id)?.logo_url ?? null}
+              fondo={marcaDe.get(b.id)?.fondo_url ?? null}
+              personalizado={b.plan === "personalizado"}
+            />
           </li>
         ))}
       </ul>
