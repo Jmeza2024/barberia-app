@@ -16,6 +16,8 @@ function leerServicio(datos: FormData) {
     categoria: String(datos.get("categoria") ?? "").trim() || "Cortes",
     precio: Number(datos.get("precio")),
     duracion_min: Number(datos.get("duracion")),
+    // Si suma sello en la tarjeta de cortes (y puede salir gratis).
+    cuenta_sello: datos.get("cuenta_sello") === "on",
   };
   if (servicio.nombre.length < 2) volver("Escribe el nombre del servicio");
   if (!(servicio.precio >= 0)) volver("Escribe un precio válido");
