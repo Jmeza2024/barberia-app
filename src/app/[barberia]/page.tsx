@@ -180,7 +180,7 @@ export default async function Inicio({ params }: { params: Promise<{ barberia: s
               <ul className="space-y-4">
                 {lista.map((servicio) => (
                   <li key={servicio.id} className="flex items-center gap-3">
-                    {dorado && <IconoServicio nombre={servicio.nombre} categoria={categoria} />}
+                    <IconoServicio nombre={servicio.nombre} categoria={categoria} />
                     <div className="min-w-0 flex-1">
                       {/* Nombre ........ precio, con puntitos en el medio */}
                       <div className="flex items-baseline gap-2">
