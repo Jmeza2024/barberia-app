@@ -17,6 +17,18 @@
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-titulo: var(--font-oswald), var(--font-inter), sans-serif;
+
+  /* La marca TurnosYa (página principal y barrios): negro y verde eléctrico. */
+  --color-ty: #0b0b0f; /* fondo */
+  --color-ty-tarjeta: #17171e; /* tarjetas */
+  --color-ty-sub: #22222b; /* cajas de texto y botones secundarios */
+  --color-ya: #c6ff3d; /* verde eléctrico */
+}
+
+/* La letra gruesa de TurnosYa. Va como clase propia (y no en @theme) para que
+   tome la fuente Anton que Next.js pone en el <body>. */
+@utility font-marca {
+  font-family: var(--font-anton), var(--font-inter), sans-serif;
 }
 
 /* La app siempre en oscuro, para que todos la vean igual. */
@@ -82,6 +94,11 @@ h1,
 h2 {
   font-family: var(--font-titulo);
   letter-spacing: 0.01em;
+}
+/* En las páginas de TurnosYa los títulos usan la letra de la marca (Anton). */
+h1.font-marca,
+h2.font-marca {
+  font-family: var(--font-anton), var(--font-inter), sans-serif;
 }
 
 /* Los campos de formulario sobre el fondo oscuro. */

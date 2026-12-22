@@ -6,7 +6,7 @@ import Directorio from "@/components/Directorio";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Turnos Ya Barbería: reserva en la barbería de tu barrio",
+  title: "TurnosYa: reserva tu corte en la barbería de tu barrio",
   description: "Encuentra una barbería en tu barrio, mira cuáles están abiertas y reserva tu turno.",
 };
 
