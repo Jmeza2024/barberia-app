@@ -61,3 +61,40 @@ export async function revisarComprobante(id: string, aprobado: boolean) {
   revalidatePath(`/panel/cita/${id}`);
   revalidatePath("/panel");
 }
+
+// Cuando el corte se va a demorar más (un diseño, un tinte...), el barbero
+// alarga la cita. Si choca con la siguiente cita, la base de datos no deja
+// guardarlo y le decimos con quién choca para que lo arregle primero.
+export async function ajustarDuracion(id: string, minutos: number) {
+  const supabase = await crearClienteServidor();
+  const { data: cita } = await supabase
+    .from("citas")
+    .select("inicio, fin, estilista_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!cita) redirect(`/panel/cita/${id}`);
+
+  const nuevoFin = new Date(new Date(cita.fin).getTime() + minutos * 60_000).toISOString();
+  const { error } = await supabase.from("citas").update({ fin: nuevoFin }).eq("id", id);
+
+  if (error) {
+    const { data: choque } = await supabase
+      .from("citas")
+      .select("inicio, clientes(nombre)")
+      .eq("estilista_id", cita.estilista_id)
+      .in("estado", ["confirmada", "atendida"])
+      .neq("id", id)
+      .lt("inicio", nuevoFin)
+      .gt("fin", cita.fin)
+      .order("inicio")
+      .limit(1)
+      .maybeSingle<{ inicio: string; clientes: { nombre: string } | null }>();
+    const con = choque
+      ? `&con=${encodeURIComponent(choque.clientes?.nombre ?? "otro cliente")}&a=${encodeURIComponent(choque.inicio)}`
+      : "";
+    redirect(`/panel/cita/${id}?error=choque${con}`);
+  }
+  revalidatePath(`/panel/cita/${id}`);
+  revalidatePath("/panel");
+  redirect(`/panel/cita/${id}?aviso=alargada`);
+}
