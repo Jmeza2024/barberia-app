@@ -4,12 +4,11 @@
 // este último no funciona en los iPhone.
 import Image from "next/image";
 
-export default function FondoFoto({ src = "/fondo-barberia.jpg" }: { src?: string }) {
+export default function FondoFoto({ src }: { src: string }) {
   return (
     <div aria-hidden className="fixed inset-0 -z-10">
-      {/* La de Navia está en public/fondo-barberia.jpg y la genérica en
-          public/fondo-generico.jpg. Las que suben las barberías vienen de
-          Supabase y se muestran tal cual (unoptimized). */}
+      {/* La genérica está en public/fondo-generico.jpg. Las que suben las
+          barberías vienen de Supabase y se muestran tal cual (unoptimized). */}
       <Image
         src={src}
         alt=""

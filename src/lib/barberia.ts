@@ -14,10 +14,6 @@ export type Barberia = {
   longitud?: number | null;
 };
 
-// La barbería que trae su logo y su foto dentro de la app (Navia). Se puede
-// cambiar en Netlify con la variable BARBERIA_PRINCIPAL.
-export const BARBERIA_PRINCIPAL = process.env.BARBERIA_PRINCIPAL?.trim() || "navia";
-
 // Cliente para la parte pública: no usa la sesión, así un barbero conectado
 // ve la página igual que cualquier cliente.
 export function crearClientePublico() {
@@ -39,24 +35,15 @@ export async function buscarBarberia(slug: string) {
 }
 
 // Cómo se ve cada barbería:
-// - Plan estándar: el diseño dorado (escudo con tijeras, foto genérica de
-//   barbería de fondo y detalles en dorado).
-// - Plan personalizado: su logo y su foto, si ya se subieron en /admin.
-// La barbería principal (Navia) trae su logo y su foto dentro de la app, y se
-// usan mientras no se suba otra cosa.
-export const INTEGRADO = "integrado";
-
+// - Plan estándar: el diseño básico (escudo con tijeras y foto genérica de
+//   barbería de fondo).
+// - Plan personalizado: su logo y su foto, cuando se suben en /admin.
 // La foto de fondo del plan estándar (public/fondo-generico.jpg, de Unsplash).
 export const FONDO_GENERICO = "/fondo-generico.jpg";
 
 export function aspectoDe(b: Pick<Barberia, "slug" | "plan" | "logo_url" | "fondo_url">) {
   if (b.plan !== "personalizado") return { logo: null, fondo: FONDO_GENERICO, dorado: true };
-  const principal = b.slug === BARBERIA_PRINCIPAL;
-  return {
-    dorado: false,
-    logo: b.logo_url ?? (principal ? INTEGRADO : null),
-    fondo: b.fondo_url ?? (principal ? INTEGRADO : null),
-  };
+  return { dorado: false, logo: b.logo_url, fondo: b.fondo_url };
 }
 
 // La clase que va en el <main> de las páginas públicas: "dorado" cambia los

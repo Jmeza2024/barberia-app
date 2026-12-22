@@ -5,13 +5,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Navia Barber Studio",
-    short_name: "Navia",
-    description: "Reserva tu cita en la barbería",
+    name: "TurnosYa",
+    short_name: "TurnosYa",
+    description: "Reserva tu turno en la barbería de tu barrio",
     start_url: "/",
     display: "standalone",
-    background_color: "#0b0b0c",
-    theme_color: "#0b0b0c",
+    background_color: "#0b0b0f",
+    theme_color: "#0b0b0f",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

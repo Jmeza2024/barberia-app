@@ -1,11 +1,11 @@
 // Las barberías del directorio de TurnosYa (página principal y barrios).
 import "server-only";
-import { BARBERIA_PRINCIPAL, crearClientePublico, INTEGRADO } from "./barberia";
+import { crearClientePublico } from "./barberia";
 
 export type BarberiaPublica = {
   slug: string;
   nombre: string;
-  logo: string | null; // dirección de la imagen, "integrado" o null
+  logo: string | null; // dirección de la imagen o null
   foto: string | null; // la foto de portada (plan personalizado) o null
   direccion: string | null;
   telefono: string | null;
@@ -28,9 +28,7 @@ export async function cargarBarberias(barrio?: string): Promise<BarberiaPublica[
     ...b,
     promedio: b.promedio === null ? null : Number(b.promedio),
     calificaciones: Number(b.calificaciones),
-    // Navia trae su logo dentro de la app mientras no suba otro.
-    logo: logo_url ?? (b.slug === BARBERIA_PRINCIPAL ? INTEGRADO : null),
-    // Y su foto del local, que viene dentro de la app (public/fondo-barberia.jpg).
-    foto: foto_url ?? (b.slug === BARBERIA_PRINCIPAL ? "/fondo-barberia.jpg" : null),
+    logo: logo_url,
+    foto: foto_url,
   }));
 }
