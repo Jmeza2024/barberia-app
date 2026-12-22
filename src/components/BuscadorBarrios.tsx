@@ -19,7 +19,7 @@ export default function BuscadorBarrios({ barrios }: { barrios: Barrio[] }) {
 
   return (
     <div>
-      <label className="relative block">
+      <label className="relative block md:max-w-md">
         <span className="sr-only">Busca tu barrio</span>
         <Search size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-zinc-500" />
         <input
@@ -39,7 +39,7 @@ export default function BuscadorBarrios({ barrios }: { barrios: Barrio[] }) {
         ciudades.map((ciudad) => (
           <section key={ciudad} className="mt-5">
             <h3 className="mb-2 text-xs font-bold tracking-[0.2em] text-zinc-500 uppercase">{ciudad}</h3>
-            <ul className="space-y-2">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {encontrados
                 .filter((b) => b.ciudad === ciudad)
                 .map((b) => (

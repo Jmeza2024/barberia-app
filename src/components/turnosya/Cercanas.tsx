@@ -61,7 +61,7 @@ export default function Cercanas({ barberias }: { barberias: DatosTarjeta[] }) {
         type="button"
         onClick={usarUbicacion}
         disabled={buscando}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-ya py-4 text-base font-bold text-ty shadow-[0_10px_40px_-10px_rgb(198_255_61/0.6)] disabled:opacity-70"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-ya py-4 md:w-auto md:px-12 text-base font-bold text-ty shadow-[0_10px_40px_-10px_rgb(198_255_61/0.6)] disabled:opacity-70"
       >
         {buscando ? <LoaderCircle size={20} className="animate-spin" /> : <LocateFixed size={20} />}
         {buscando ? "Buscando tu ubicación…" : yo ? "Actualizar mi ubicación" : "Usar mi ubicación"}
@@ -73,7 +73,7 @@ export default function Cercanas({ barberias }: { barberias: DatosTarjeta[] }) {
           <h2 className="text-xs font-bold tracking-[0.2em] text-zinc-400 uppercase">
             {yo ? "Las más cerca de ti" : "Abiertas ahora y mejor calificadas"}
           </h2>
-          <div className="mt-3 space-y-3">
+          <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {lista.map(({ b, km }) => (
               <TarjetaBarberia key={b.slug} b={b} distancia={km} mostrarBarrio />
             ))}

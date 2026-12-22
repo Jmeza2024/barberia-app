@@ -72,7 +72,7 @@ export default function MisCortes() {
 
   return (
     <main className="min-h-dvh bg-ty text-white">
-      <div className="mx-auto max-w-md px-4 py-6">
+      <div className="mx-auto max-w-md px-4 py-6 md:max-w-xl md:py-10">
         <Link href="/" aria-label="Inicio">
           <MarcaTurnosYa tamano="text-xl" icono="h-7 w-7" />
         </Link>

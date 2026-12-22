@@ -10,6 +10,7 @@ export type DatosTarjeta = {
   slug: string;
   nombre: string;
   logo: string | null;
+  foto?: string | null;
   direccion: string | null;
   telefono: string | null;
   latitud: number | null;
@@ -50,7 +51,14 @@ export default function TarjetaBarberia({
   const boton = "flex items-center justify-center gap-1.5 rounded-lg bg-ty-sub py-2.5 text-sm";
 
   return (
-    <article className="rounded-2xl border border-white/5 bg-ty-tarjeta p-4">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-white/5 bg-ty-tarjeta p-4">
+      {b.foto && (
+        // La foto del local arriba de la tarjeta, si la barbería subió una.
+        <Link href={`/${b.slug}`} className="-mx-4 -mt-4 mb-4 block h-32 sm:h-36" aria-hidden tabIndex={-1}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={b.foto} alt="" loading="lazy" className="h-full w-full object-cover" />
+        </Link>
+      )}
       <div className="flex items-center gap-3">
         <LogoBarberia logo={b.logo} nombre={b.nombre} />
         <div className="min-w-0 flex-1">
@@ -86,6 +94,8 @@ export default function TarjetaBarberia({
         {b.abre && b.cierra ? `Hoy de ${formatoHoraSola(b.abre)} a ${formatoHoraSola(b.cierra)}` : "Hoy no abre"}
       </p>
 
+      {/* mt-auto: en computador las tarjetas van en fila y el botón queda abajo en todas. */}
+      <div className="mt-auto" />
       <Link
         href={`/${b.slug}/reservar`}
         className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-ya py-3 font-bold text-ty uppercase"

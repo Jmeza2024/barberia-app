@@ -47,7 +47,7 @@ export default async function PaginaBarrio({ params }: { params: Promise<{ barri
 
   return (
     <div className="min-h-svh bg-ty text-white">
-      <main className="mx-auto max-w-md px-4 pt-5 pb-10">
+      <main className="mx-auto max-w-md px-4 pt-5 pb-10 md:max-w-3xl md:px-8 lg:max-w-5xl">
         <header className="flex items-center justify-between">
           <Link href="/" aria-label="TurnosYa, inicio">
             <MarcaTurnosYa tamano="text-xl" icono="h-7 w-7" />
@@ -76,7 +76,7 @@ export default async function PaginaBarrio({ params }: { params: Promise<{ barri
           </div>
         )}
 
-        <div className="mt-5 space-y-3">
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
           {barberias.map((b) => (
             <TarjetaBarberia key={b.slug} b={b} acciones />
           ))}
