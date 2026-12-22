@@ -132,18 +132,17 @@ button:not(:disabled):active {
 
 /*
   Páginas de clientes (las que tienen la foto de fondo): los cuadros son
-  transparentes, como marca de agua. Solo se ve el borde y la foto pasa por detrás.
+  negros un poco transparentes, para que la foto se adivine detrás.
   Funciona cambiando los colores "tarjeta" y "borde" solo dentro de .publico.
 */
 .publico {
-  --color-tarjeta: rgb(255 255 255 / 0.03);
-  --color-borde: rgb(255 255 255 / 0.22);
+  --color-tarjeta: rgb(23 23 30 / 0.78);
+  --color-borde: rgb(255 255 255 / 0.1);
 }
 
 /*
-  Plan estándar: la foto de fondo se oscurece más para que resalte el verde.
-  (Antes era dorado; ahora todas las barberías van con los colores de TurnosYa.)
+  La foto de fondo de cada barbería se oscurece para que resalte el verde.
 */
-.dorado .capa-foto {
+.publico .capa-foto {
   background-image: linear-gradient(to bottom, rgb(11 11 15 / 0.6), rgb(11 11 15 / 0.82) 45%, rgb(11 11 15 / 0.96));
 }

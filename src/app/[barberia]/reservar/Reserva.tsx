@@ -40,8 +40,6 @@ type Props = {
   diasParaReservar: number;
   // Lo que cobra la barbería de anticipo, o null si no lo pide.
   anticipo: number | null;
-  // Plan estándar: los servicios con su dibujo dorado.
-  dorado: boolean;
   // La dirección de la barbería, para el enlace a su política de datos.
   slug: string;
   // El nombre de la barbería, para mostrarlo en "Mis cortes".
@@ -51,7 +49,7 @@ type Props = {
 // "cualquiera" = todavía no ha elegido barbero (en el paso 2 siempre elige uno).
 const CUALQUIERA = "cualquiera";
 
-export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, dorado, slug, nombreBarberia }: Props) {
+export default function Reserva({ servicios, estilistas, relacion, diasParaReservar, anticipo, slug, nombreBarberia }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => crearClienteNavegador(), []);
 
@@ -212,13 +210,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
                   }}
                   className="flex w-full items-center gap-3 rounded-xl border border-borde bg-tarjeta p-4 text-left"
                 >
-                  {dorado ? (
-                    <IconoServicio nombre={s.nombre} categoria={s.categoria} />
-                  ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-boton">
-                      <Scissors size={18} />
-                    </span>
-                  )}
+                  <IconoServicio nombre={s.nombre} categoria={s.categoria} />
                   <span className="flex-1">
                     <span className="block font-medium">{s.nombre}</span>
                     <span className="text-sm text-suave">{s.duracion_min} min</span>
@@ -340,7 +332,7 @@ export default function Reserva({ servicios, estilistas, relacion, diasParaReser
           <div className="space-y-2 rounded-xl border border-borde bg-tarjeta p-4 text-sm">
             <p className="flex items-center justify-between font-semibold">
               <span className="flex items-center gap-2">
-                <Scissors size={16} className="text-suave" />
+                <Scissors size={16} className="text-ya" />
                 {servicio.nombre}
               </span>
               {formatoPesos(servicio.precio)}
