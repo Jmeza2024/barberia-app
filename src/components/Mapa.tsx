@@ -14,7 +14,7 @@ export type Punto = {
   color?: "verde" | "ambar" | "gris";
 };
 
-const COLORES = { verde: "#34d399", ambar: "#fbbf24", gris: "#a1a1aa" };
+const COLORES = { verde: "#c6ff3d", ambar: "#fbbf24", gris: "#a1a1aa" };
 
 // Escapa el texto para meterlo en el globito del mapa.
 function texto(valor: string) {
@@ -60,5 +60,5 @@ export default function Mapa({ puntos, alto = 280 }: { puntos: Punto[]; alto?: n
   }, [puntos]);
 
   if (puntos.length === 0) return null;
-  return <div ref={caja} style={{ height: alto }} className="z-0 w-full overflow-hidden rounded-xl border border-borde" />;
+  return <div ref={caja} style={{ height: alto }} className="z-0 w-full overflow-hidden rounded-2xl border border-white/10" />;
 }

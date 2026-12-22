@@ -16,7 +16,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
           <p className="font-semibold leading-tight">Administrador</p>
           <p className="text-xs text-suave">{usuario.email}</p>
         </div>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm whitespace-nowrap">
           <Link href="/admin" className="text-suave hover:text-texto">Barberías</Link>
           <Link href="/admin/barrios" className="text-suave hover:text-texto">Barrios</Link>
           <Link href="/admin/ganancias" className="text-suave hover:text-texto">Ganancias</Link>

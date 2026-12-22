@@ -17,13 +17,13 @@ export default function IconoServicio({ nombre, categoria }: { nombre: string; c
   return (
     <span
       aria-hidden
-      className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border-[1.5px] border-[#c9a45c] bg-[#34353b]"
+      className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border-[1.5px] border-[#c6ff3d] bg-[#22222b]"
     >
       <svg
         viewBox="0 0 32 32"
         className="h-6 w-6"
         fill="none"
-        stroke="#c9a45c"
+        stroke="#c6ff3d"
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"

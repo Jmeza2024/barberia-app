@@ -17,7 +17,7 @@ export default function TarjetaSellos({ tarjeta, pequena }: { tarjeta: Tarjeta; 
           <span
             key={i}
             className={`flex ${tamano} items-center justify-center rounded-full border text-xs ${
-              i < llenos ? "border-white bg-white text-black" : "border-borde text-suave"
+              i < llenos ? "border-ya bg-ya text-ty" : "border-borde text-suave"
             }`}
           >
             {i < llenos ? <Scissors size={pequena ? 14 : 18} /> : i + 1}

@@ -23,7 +23,7 @@ import { mensajeCalificar, mensajeCambiada, mensajeCancelada, mensajePremio } fr
 import Estrellas from "@/components/Estrellas";
 import TarjetaSellos, { type Tarjeta } from "@/components/TarjetaSellos";
 import { direccionSitio } from "@/lib/sitio";
-import { cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
+import { ajustarDuracion, cambiarHora, cancelarCita, marcarEstado, revisarComprobante } from "./acciones";
 import FormConfirmar from "@/components/FormConfirmar";
 import { colorAnticipo, nombreAnticipo, type EstadoAnticipo } from "@/lib/anticipo";
 import { PRODUCTOS_ACTIVOS } from "@/lib/funciones";
@@ -57,7 +57,7 @@ export default async function PaginaCitaEquipo({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ fecha?: string; barbero?: string; aviso?: string; error?: string }>;
+  searchParams: Promise<{ fecha?: string; barbero?: string; aviso?: string; error?: string; con?: string; a?: string }>;
 }) {
   const { id } = await params;
   const parametros = await searchParams;
@@ -161,6 +161,19 @@ export default async function PaginaCitaEquipo({
           </a>
         </div>
       )}
+      {parametros.aviso === "alargada" && (
+        <p className="mt-4 rounded-xl bg-emerald-950/60 p-4 text-sm text-emerald-200">
+          Listo, la cita ahora termina a las {formatoHora(cita.fin)}. Ese tiempo ya no se le ofrece a otros clientes.
+        </p>
+      )}
+      {parametros.error === "choque" && (
+        <p className="mt-4 rounded-xl bg-red-950/60 p-4 text-sm text-red-200">
+          No se pudo alargar: choca con la cita de{" "}
+          <strong>{parametros.con ?? "otro cliente"}</strong>
+          {parametros.a && !Number.isNaN(Date.parse(parametros.a)) ? ` (a las ${formatoHora(parametros.a)})` : ""}.
+          Mueve esa cita primero o alarga menos tiempo.
+        </p>
+      )}
       {parametros.error === "ocupada" && (
         <p className="mt-4 rounded-xl bg-red-950/60 p-4 text-sm text-red-200">
           Esa hora se acaba de ocupar. Elige otra.
@@ -230,7 +243,7 @@ export default async function PaginaCitaEquipo({
                 action={revisarComprobante.bind(null, cita.id, true)}
                 pregunta={`¿Seguro que ya te llegaron los ${formatoPesos(cita.anticipo)}?`}
               >
-                <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black">
+                <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty">
                   ✓ Sí llegó el pago
                 </button>
               </FormConfirmar>
@@ -262,7 +275,7 @@ export default async function PaginaCitaEquipo({
       {confirmada && (
         <div className="mt-4 flex flex-wrap gap-2">
           <FormConfirmar pregunta="¿Seguro que quieres marcar esta cita como atendida?" action={marcarEstado.bind(null, cita.id, "atendida")}>
-            <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black">
+            <button className="rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty">
               ✓ Atendida
             </button>
           </FormConfirmar>
@@ -315,6 +328,29 @@ export default async function PaginaCitaEquipo({
         </FormConfirmar>
       )}
 
+      {/* Alargar la cita cuando el corte se va a demorar más */}
+      {confirmada && (
+        <div className="mt-6 rounded-xl border border-borde bg-tarjeta p-4">
+          <h2 className="font-semibold">Ajustar duración</h2>
+          <p className="mt-1 text-sm text-suave">
+            ¿El corte se va a demorar más? Alarga la cita y ese tiempo se bloquea en la agenda.
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {[15, 30, 45].map((m) => (
+              <FormConfirmar
+                key={m}
+                pregunta={`¿Seguro que quieres alargar la cita ${m} minutos? Terminaría a las ${formatoHora(
+                  new Date(new Date(cita.fin).getTime() + m * 60_000).toISOString(),
+                )}`}
+                action={ajustarDuracion.bind(null, cita.id, m)}
+              >
+                <button className="w-full rounded-lg border border-borde py-2 text-sm font-semibold">+{m} min</button>
+              </FormConfirmar>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Cambiar de hora */}
       {confirmada && (
         <div className="mt-6 rounded-xl border border-borde bg-tarjeta p-4">
@@ -348,7 +384,7 @@ export default async function PaginaCitaEquipo({
                   href={`/panel/cita/${cita.id}?fecha=${d}${esDueno ? `&barbero=${barberoNuevo}` : ""}`}
                   className={`min-w-14 rounded-xl border p-2 text-center ${
                     elegido
-                      ? "border-white bg-white text-black"
+                      ? "border-ya bg-ya text-ty"
                       : "border-borde"
                   }`}
                 >

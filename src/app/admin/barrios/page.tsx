@@ -55,7 +55,7 @@ export default async function PaginaBarrios({ searchParams }: { searchParams: Pr
           Ciudad
           <input name="ciudad" required minLength={2} maxLength={60} placeholder="Medellín" className={estiloCampo} />
         </label>
-        <button className="boton-plata rounded-xl px-4 py-2.5 font-semibold text-black">Crear barrio</button>
+        <button className="boton-plata rounded-xl px-4 py-2.5 font-semibold text-ty">Crear barrio</button>
       </FormConfirmar>
 
       {lista.length === 0 ? (

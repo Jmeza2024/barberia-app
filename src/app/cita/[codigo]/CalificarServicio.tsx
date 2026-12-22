@@ -69,7 +69,7 @@ export default function CalificarServicio({ codigo, barbero }: { codigo: string;
             type="button"
             onClick={enviar}
             disabled={enviando}
-            className="mt-3 w-full rounded-xl boton-plata py-3 font-semibold text-black disabled:opacity-50"
+            className="mt-3 w-full rounded-xl boton-plata py-3 font-semibold text-ty disabled:opacity-50"
           >
             {enviando ? "Enviando…" : "Enviar calificación"}
           </button>

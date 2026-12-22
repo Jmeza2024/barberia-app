@@ -8,8 +8,9 @@ const seguridad = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Al abrir un enlace externo no se manda la dirección completa (con el código de la cita).
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // La app no usa cámara, micrófono ni ubicación: los dejamos apagados.
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // La app no usa cámara ni micrófono. La ubicación solo la pide nuestra propia
+  // página, cuando el cliente toca "Usar mi ubicación".
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
   // Siempre por https (con candado).
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];

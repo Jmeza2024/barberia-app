@@ -70,7 +70,7 @@ export default function FormularioBarbero() {
       </label>
       <button
         disabled={cargando}
-        className="w-full rounded-xl boton-plata py-3 font-semibold text-black disabled:opacity-50"
+        className="w-full rounded-xl boton-plata py-3 font-semibold text-ty disabled:opacity-50"
       >
         {cargando ? "Creando…" : "Crear barbero"}
       </button>

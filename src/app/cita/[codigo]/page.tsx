@@ -1,5 +1,6 @@
 // Página /cita/[codigo]. Los corchetes significan que esa parte de la
 // dirección cambia: /cita/abc123 muestra la cita con código "abc123".
+import Link from "next/link";
 import { CalendarDays, Check, Gift, MessageCircle, Scissors, User, Wallet } from "lucide-react";
 import { headers } from "next/headers";
 import TarjetaSellos from "@/components/TarjetaSellos";
@@ -82,7 +83,7 @@ export default async function PaginaCita({
     <main className={`${claseAspecto(barberia)} mx-auto max-w-md px-4 py-10`}>
       {barberia && <FondoBarberia barberia={barberia} />}
       {cita.estado === "confirmada" && (
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ya text-ty">
           <Check size={30} strokeWidth={3} />
         </span>
       )}
@@ -190,6 +191,9 @@ export default async function PaginaCita({
       <section className="mt-6 rounded-xl border border-borde bg-tarjeta p-4">
         <p className="mb-3 text-xs font-semibold tracking-widest text-suave uppercase">Tu tarjeta de cortes</p>
         <TarjetaSellos tarjeta={cita} pequena />
+        <Link href="/mis-cortes" className="mt-3 inline-block text-sm underline">
+          Ver todos mis cortes
+        </Link>
       </section>
 
       {sePuedeCancelar && (

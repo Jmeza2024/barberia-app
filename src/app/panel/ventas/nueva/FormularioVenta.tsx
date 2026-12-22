@@ -145,7 +145,7 @@ export default function FormularioVenta({ servicios, productos, barberos, miId }
               key={forma}
               className={`cursor-pointer rounded-lg border p-2 text-center text-sm ${
                 formaPago === forma
-                  ? "border-white bg-white text-black"
+                  ? "border-ya bg-ya text-ty"
                   : "border-borde"
               }`}
             >
@@ -165,7 +165,7 @@ export default function FormularioVenta({ servicios, productos, barberos, miId }
 
       <button
         disabled={cargando || (total <= 0 && !servicio)}
-        className="w-full rounded-xl boton-plata py-4 font-semibold text-black disabled:opacity-50"
+        className="w-full rounded-xl boton-plata py-4 font-semibold text-ty disabled:opacity-50"
       >
         {cargando ? "Guardando…" : `Registrar venta · ${formatoPesos(total)}`}
       </button>

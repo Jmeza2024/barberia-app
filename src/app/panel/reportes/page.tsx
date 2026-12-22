@@ -34,7 +34,7 @@ export default async function PaginaReportes({
     <section>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Reportes</h1>
-        <Link href="/panel/cierre" className="rounded-xl boton-plata px-4 py-2 text-sm font-semibold text-black">
+        <Link href="/panel/cierre" className="rounded-xl boton-plata px-4 py-2 text-sm font-semibold text-ty">
           Cierre de caja
         </Link>
       </div>
@@ -46,7 +46,7 @@ export default async function PaginaReportes({
             key={p.tipo}
             href={`/panel/reportes?periodo=${p.tipo}`}
             className={`rounded-lg py-2 text-center ${
-              periodo.tipo === p.tipo ? "bg-white font-semibold text-black" : ""
+              periodo.tipo === p.tipo ? "bg-ya font-semibold text-ty" : ""
             }`}
           >
             {p.nombre}
@@ -152,7 +152,7 @@ export default async function PaginaReportes({
                   </span>
                   <span className="h-3 rounded bg-white/10">
                     <span
-                      className="block h-3 rounded bg-white"
+                      className="block h-3 rounded bg-ya"
                       style={{ width: `${(d.total / maximoDia) * 100}%` }}
                     />
                   </span>
@@ -192,7 +192,7 @@ function Cifra({ titulo, valor, resaltar }: { titulo: string; valor: string; res
     <div
       className={`rounded-xl p-3 ${
         resaltar
-          ? "bg-white text-black"
+          ? "bg-ya text-ty"
           : "border border-borde"
       }`}
     >

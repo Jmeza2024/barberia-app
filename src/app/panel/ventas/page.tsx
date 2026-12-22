@@ -55,7 +55,7 @@ export default async function PaginaVentas({
         </div>
         <Link
           href="/panel/ventas/nueva"
-          className="flex items-center gap-1.5 rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black"
+          className="flex items-center gap-1.5 rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty"
         >
           <Plus size={18} />
           Registrar venta
@@ -164,7 +164,7 @@ function Cifra({ titulo, valor, resaltar }: { titulo: string; valor: string; res
     <div
       className={`rounded-xl p-3 ${
         resaltar
-          ? "bg-white text-black"
+          ? "bg-ya text-ty"
           : "border border-borde bg-tarjeta"
       }`}
     >

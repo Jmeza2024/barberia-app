@@ -110,7 +110,7 @@ export default async function PanelAgenda({
         </div>
         <Link
           href={`/panel/nueva-cita?fecha=${fecha}`}
-          className="flex items-center gap-1.5 rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-black"
+          className="flex items-center gap-1.5 rounded-xl boton-plata px-4 py-3 text-sm font-semibold text-ty"
         >
           <Plus size={18} />
           Nueva cita
@@ -161,7 +161,7 @@ export default async function PanelAgenda({
                 key={b.id || "todos"}
                 href={`/panel?fecha=${fecha}${b.id ? `&barbero=${b.id}` : ""}`}
                 className={`shrink-0 rounded-full border px-4 py-1.5 ${
-                  elegido ? "border-white bg-white text-black" : "border-borde bg-tarjeta text-suave"
+                  elegido ? "border-ya bg-ya text-ty" : "border-borde bg-tarjeta text-suave"
                 }`}
               >
                 {b.nombre}
@@ -199,7 +199,7 @@ export default async function PanelAgenda({
                   </span>
                 )}
                 {cita.gratis && (
-                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-black">🎁 Gratis</span>
+                  <span className="rounded-full bg-ya px-2 py-0.5 text-xs font-semibold text-ty">🎁 Gratis</span>
                 )}
                 {cita.clientes && (
                   <a href={enlaceWhatsApp(cita.clientes.telefono)} className="text-xs underline">
