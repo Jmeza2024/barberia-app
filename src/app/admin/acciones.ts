@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirAdmin } from "@/lib/sesion";
 import { crearClienteAdmin, FALTA_LLAVE } from "@/lib/supabase/admin";
+import { problemaConClave } from "@/lib/claves";
 
 export type EstadoNueva = {
   error: string | null;
@@ -40,7 +41,8 @@ export async function crearBarberia(anterior: EstadoNueva, datos: FormData): Pro
   if (valores.nombre.length < 2) return fallo("Escribe el nombre de la barbería");
   if (valores.slug.length < 3) return fallo("La dirección debe tener al menos 3 letras");
   if (valores.dueno.length < 2) return fallo("Escribe el nombre del dueño");
-  if (contrasena.length < 8) return fallo("La contraseña debe tener al menos 8 caracteres");
+  const malaClave = problemaConClave(contrasena);
+  if (malaClave) return fallo(malaClave);
 
   const { data: ocupada } = await supabase.from("barberias").select("id").eq("slug", valores.slug).maybeSingle();
   if (ocupada) return fallo(`Ya hay una barbería con la dirección /${valores.slug}. Escribe otra.`);
@@ -95,6 +97,31 @@ export async function cambiarPlan(id: string, plan: "estandar" | "personalizado"
   const { supabase } = await exigirAdmin();
   await supabase.from("barberias").update({ plan }).eq("id", id);
   revalidatePath("/admin");
+}
+
+// Cambia la contraseña del dueño de una barbería, por si la olvidó.
+export async function cambiarClaveDueno(id: string, datos: FormData) {
+  await exigirAdmin();
+  if (!UUID.test(id)) volver("Barbería no válida");
+  const clave = String(datos.get("clave") ?? "");
+  const mala = problemaConClave(clave);
+  if (mala) volver(mala);
+
+  const admin = crearClienteAdmin();
+  if (!admin) volver(FALTA_LLAVE);
+  const { data: dueno } = await admin
+    .from("estilistas")
+    .select("nombre, usuario_id")
+    .eq("barberia_id", id)
+    .eq("rol", "dueno")
+    .order("creado_en")
+    .limit(1)
+    .maybeSingle();
+  if (!dueno?.usuario_id) volver("Esa barbería no tiene dueño con cuenta");
+
+  const { error } = await admin.auth.admin.updateUserById(dueno.usuario_id, { password: clave });
+  if (error) volver(`No se pudo cambiar la contraseña: ${error.message}`);
+  volver(`Contraseña de ${dueno.nombre} cambiada. Mándale la nueva.`);
 }
 
 // ---------- Logo y foto de fondo (plan personalizado) ----------

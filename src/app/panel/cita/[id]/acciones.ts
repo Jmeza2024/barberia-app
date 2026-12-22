@@ -7,7 +7,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
-export async function marcarEstado(id: string, estado: "atendida" | "no_vino" | "confirmada") {
+const FORMAS_PAGO = ["efectivo", "transferencia", "tarjeta"];
+
+export async function marcarEstado(id: string, estado: "atendida" | "no_vino" | "confirmada", datos?: FormData) {
   const supabase = await crearClienteServidor();
   const { data: cita } = await supabase
     .from("citas")
@@ -16,6 +18,13 @@ export async function marcarEstado(id: string, estado: "atendida" | "no_vino" | 
     .select("cliente_id, gratis")
     .maybeSingle();
   revalidatePath(`/panel/cita/${id}`);
+
+  // La venta se crea sola al marcarla Atendida; aquí le ponemos cómo pagó,
+  // para que el efectivo de la caja cuadre en el cierre.
+  const formaPago = String(datos?.get("forma_pago") ?? "");
+  if (estado === "atendida" && cita && FORMAS_PAGO.includes(formaPago)) {
+    await supabase.from("ventas").update({ forma_pago: formaPago }).eq("cita_id", id);
+  }
 
   // ¿Con este corte completó la tarjeta? Entonces mostramos el botón para avisarle.
   if (estado === "atendida" && cita && !cita.gratis) {

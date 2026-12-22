@@ -5,7 +5,7 @@
 // ejemplo /panel?fecha=2026-10-12&barbero=abc. Así los botones de "día
 // anterior" y "día siguiente" son simples enlaces.
 import Link from "next/link";
-import { Bell, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Bell, Wallet, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { obtenerPerfil } from "@/lib/sesion";
 import {
   enlaceWhatsApp,
@@ -74,7 +74,13 @@ export default async function PanelAgenda({
     .limit(8);
   if (barbero) proximas = proximas.eq("estilista_id", barbero);
 
-  const [{ data: citas }, { data: barberos }, { count: recordatoriosPendientes }, { data: siguientes }] = await Promise.all([
+  const [
+    { data: citas },
+    { data: barberos },
+    { count: recordatoriosPendientes },
+    { data: siguientes },
+    { data: ventaSinCerrar },
+  ] = await Promise.all([
     consulta.returns<CitaAgenda[]>(),
     esDueno
       ? supabase.from("estilistas").select("id, nombre").eq("activo", true).order("nombre")
@@ -88,7 +94,14 @@ export default async function PanelAgenda({
       .gte("inicio", `${manana}T00:00:00-05:00`)
       .lt("inicio", `${sumarDias(manana, 1)}T00:00:00-05:00`),
     fecha === hoy ? proximas.returns<CitaProxima[]>() : Promise.resolve({ data: null }),
+    // Solo el dueño: la venta sin cerrar más vieja, para recordarle hacer el cierre.
+    esDueno
+      ? supabase.from("ventas").select("fecha_hora").is("cierre_id", null).order("fecha_hora").limit(1).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const diasSinCerrar = ventaSinCerrar
+    ? Math.floor((Date.now() - Date.parse(ventaSinCerrar.fecha_hora)) / 86_400_000)
+    : 0;
 
   const activas = citas?.filter((c) => c.estado !== "cancelada") ?? [];
   const canceladas = citas?.filter((c) => c.estado === "cancelada") ?? [];
@@ -124,6 +137,16 @@ export default async function PanelAgenda({
         >
           <Bell size={16} />
           Mañana hay {recordatoriosPendientes} cita(s) sin recordatorio. <strong>Enviar →</strong>
+        </Link>
+      )}
+
+      {diasSinCerrar >= 7 && (
+        <Link
+          href="/panel/cierre"
+          className="mt-4 flex items-center gap-2 rounded-xl bg-amber-950/50 p-3 text-sm text-amber-100"
+        >
+          <Wallet size={16} />
+          Llevas {diasSinCerrar} días sin hacer el cierre de caja. <strong>Cerrar →</strong>
         </Link>
       )}
 

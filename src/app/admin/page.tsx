@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
 import Aviso from "@/components/Aviso";
 import { exigirAdmin } from "@/lib/sesion";
-import { cambiarActiva, cambiarPlan } from "./acciones";
+import { cambiarActiva, cambiarClaveDueno, cambiarPlan } from "./acciones";
+import CambiarClave from "@/components/CambiarClave";
 import Imagenes from "./Imagenes";
 import Mensualidad from "./Mensualidad";
 import Ubicacion from "./Ubicacion";
@@ -134,6 +135,9 @@ export default async function PaginaAdmin({ searchParams }: { searchParams: Prom
                 </button>
               </FormConfirmar>
             </div>
+            {b.correo_dueno && (
+              <CambiarClave action={cambiarClaveDueno.bind(null, b.id)} nombre={b.dueno ?? "el dueño"} />
+            )}
             <EnlaceCitas slug={b.slug} sitio={sitio} qr={qrDe.get(b.id) ?? ""} />
             <Mensualidad
               id={b.id}

@@ -6,7 +6,8 @@ import { exigirDueno } from "@/lib/sesion";
 import Aviso from "@/components/Aviso";
 import BotonConfirmar from "@/components/BotonConfirmar";
 import FormularioBarbero from "./FormularioBarbero";
-import { borrarBarbero, cambiarActivo, guardarBarbero } from "./acciones";
+import CambiarClave from "@/components/CambiarClave";
+import { borrarBarbero, cambiarActivo, cambiarClaveBarbero, guardarBarbero } from "./acciones";
 
 type Barbero = {
   id: string;
@@ -72,6 +73,8 @@ export default async function PaginaBarberos({
                   <button className="ml-auto rounded-lg border border-borde px-3 py-2">Guardar</button>
                 </div>
               </FormConfirmar>
+
+              <CambiarClave action={cambiarClaveBarbero.bind(null, b.id)} nombre={b.id === perfil?.id ? "tu cuenta" : b.nombre} />
 
               {/* El dueño no se puede desactivar ni borrar a sí mismo */}
               {b.id !== perfil?.id && (
